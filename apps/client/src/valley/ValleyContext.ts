@@ -1,0 +1,35 @@
+import { createContext, useContext, type Dispatch } from "react"
+import type { ValleyAction, ValleyProgress, ZoneId } from "@mcc/shared"
+import type { Line } from "./bright"
+
+/** What E would interact with right now. */
+export type ValleyTarget = { kind: "bright" } | { kind: "pad"; id: ZoneId } | { kind: "gate" }
+
+export interface ValleyState {
+    progress: ValleyProgress
+    dispatch: Dispatch<ValleyAction>
+    /** Where the Climber is, for the HUD ("The Lantern Road", "The Valley"). */
+    place: string
+    setPlace: (place: string) => void
+    nearby: ValleyTarget | null
+    setNearby: (t: ValleyTarget | null) => void
+    /** The conversation on screen, if any. While open, the avatar doesn't move. */
+    dialogue: Line[] | null
+    say: (lines: Line[]) => void
+    endDialogue: () => void
+    /** A pad's or the gate's card, if open. */
+    card: ValleyTarget | null
+    openCard: (t: ValleyTarget) => void
+    closeCard: () => void
+}
+
+export const ValleyContext = createContext<ValleyState | null>(null)
+
+export function useValley(): ValleyState {
+    const v = useContext(ValleyContext)
+    if (!v) throw new Error("useValley must be used inside <ValleyProvider>")
+    return v
+}
+
+export const sameTarget = (a: ValleyTarget | null, b: ValleyTarget | null) =>
+    a === b || (!!a && !!b && a.kind === b.kind && (a.kind !== "pad" || a.id === (b as typeof a).id))

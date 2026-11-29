@@ -2,7 +2,7 @@
 
 Milestones in build order. Each one ends in something you can **see working in the browser**. If a milestone has no visible result, it's scoped wrong. Finish and play each milestone before starting the next. Architecture: [`ARCHITECTURE.md`](./ARCHITECTURE.md). Terms: [`../CONTEXT.md`](../CONTEXT.md).
 
-**v0.1 (first playable) = M0–M4: the Testing Floor, end to end.** Re-planned 2026-10-14 around floors (see [`design/GAME_DESIGN.md`](./design/GAME_DESIGN.md)). Everything after that depends on what players actually do.
+**v0.1 (first playable) = M0–M4: Floor 1 end to end** (now First Light, ADR-0015). Re-planned 2026-10-14 around floors (see [`design/GAME_DESIGN.md`](./design/GAME_DESIGN.md)). Everything after that depends on what players actually do.
 
 ---
 
@@ -57,8 +57,27 @@ Guide: [`design/CHARACTERS.md`](./design/CHARACTERS.md).
 - **Deferred:** rows land in a JSONL log, not Postgres, until Supabase is set up (ARCHITECTURE §8).
 - **Known gap:** statements are written with Python names, so JS players read `two_sum` and "list". The UI names the JS function; per-language statements can come with more content.
 
-### M4 — The Testing Floor  → **v0.1**
-Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01-testing-floor.md).
+### M4 — Floor 1  → **v0.1**
+**Replanned 2026-11-29** ([ADR-0015](./adr/0015-floor-1-first-light-and-bright.md)): Floor 1 becomes **First Light**, an open-world valley kept by Bright that teaches computing concepts with no code ([design](./design/floors/01-first-light.md)). The steps below up to M4e built the old Babbage floor, now parked. Its fight engine, Tasks, Hall and voxel tools carry over.
+
+- **M4f: First Light** (the new v0.1), in this order:
+  1. **Greybox valley ✅:** walkable end to end (`apps/client/src/valley/`, layout and progress in `packages/shared/src/floors/firstLight.ts`).
+     - Ground, river, lake, edge cliffs, a pine forest and one landmark per place.
+     - The Tower on the horizon (it ignores the fog), and the Tangle plugging the gate.
+     - Bright at his camp, with his call, first meeting and later lines.
+     - Pads showing name, idea, time, XP and whether they're open.
+     - Bright's notes (J), and the Clearing, the only place you see other Climbers.
+     - `?debug` teleports and progress toggles.
+     - Pads say "coming soon" until each place's challenge is built. The parked Babbage floor is at `?floor=testing`.
+  2. The card bot (Machine family) and its three zones.
+  3. The other hands-on zones.
+  4. Glitches, the Tangle and Bright's Test.
+  5. The Clearing as lobby and checkpoint (folds in M4c).
+  6. Art and sound, including Bright's likeness.
+
+  **Done when:** someone who has never programmed finishes Floor 1 without help and wants Floor 2.
+
+*The parked Babbage floor:*
 - **M4a: Greybox ✅:** Arrival, the five Timeline Walk rooms, the Engine Room and the Testing Hall built from primitives (`apps/client/src/floor/`). The Guide's lines on screen. Henchmen as glowing placeholders with Pass/Fail standing in for Tasks. Progress, Integrity, doors and the Gate of Notes work, the Hall is the only room where you see other players, and `?debug` has room teleports.
   - Known gap: on return you spawn at the Arrival Platform even after beating the boss (the doors stay open). M4c fixes it once the server knows your progress.
 - **M4a+: Feel and look ✅:** smooth movement and a clean voxel restyle, both from the owner's playtest.
@@ -69,6 +88,7 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 - **M4a++: Story rework ✅ (greybox):** Babbage alone is the boss. Ada is an NPC you follow up the Walk, who watches from a balcony and leaves through the Gate of Notes for Floor 2 ([ADR-0013](./adr/0013-the-towers-story.md)).
 - **M4b: Tasks ✅:** henchmen and the three boss phases run Challenges through the M3 engine. Passes land **Moves** and fails take **Counters** (GAME_DESIGN). Integrity, phase checkpoints, the boss staying beaten, the Gate of Notes. Moves and Counters are on-screen effects for now; avatar animations come with M4d. Details and known gaps: [Floor 1 build plan](./design/floors/01-testing-floor.md#8-build-plan).
 - **M4c: Floor-scoped Hall:** `BaseRoom` becomes `FloorRoom` with `filterBy(["floor"])` ([ADR-0009](./adr/0009-floor-scoped-presence.md)). The Testing Hall is Floor 1's Hall, with nameplates showing time on the floor.
+- **M4e: Hands-on Tasks** ([CHALLENGES](./design/CHALLENGES.md), [ADR-0014](./adr/0014-tech-lords-and-floor-types.md)): superseded by M4f, which starts with the Machine family (the card bot). Trace and Order follow with the zones that need them.
 - **M4d: Art and sound pass:** hand-made voxel models (MagicaVoxel `.vox` loader) for the Examiners and henchmen, room detail, and the audio list.
 
 **Done when:** a brand-new player walks the Timeline, beats all five henchmen and Babbage, enters the Testing Hall, and sees the other Floor-1 players there.
@@ -86,11 +106,11 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 ### M6 — Queue, Stations, Quests
 - `QueueRoom` matchmaking per floor (Ranked + Casual). Practice Stations in the Hall. The quest board with the Floor 1 starter quests.
 
-### M7 — Climbing: Floor Exam, Floor 2, the Fall
+### M7 — Climbing: the Lord's Test, Floor 2, Service
 - Needs sign-in (M2b) for persistent floors.
-- Floor Exam gate. `current_floor` on profiles.
+- Floor Exam gate (the Lord's Test on a Dominion). `current_floor` on profiles.
 - **Floor 2, Poetical Science** (Ada Lovelace), built from its doc ([`design/floors/02-poetical-science.md`](./design/floors/02-poetical-science.md)). It needs a floor definition shared by both floors, a seeded `random()` in the runners, and a Web Audio player for the Compose phase.
-- The Fall as proposed in [ADR-0011](./adr/0011-the-fall.md): Strikes, Stake Duels, grace, at most one floor per day.
+- **Service** ([ADR-0014](./adr/0014-tech-lords-and-floor-types.md)): failing the Lord's Test keeps you on the floor doing the Lord's work until you may retake it. Nobody falls a floor (ADR-0011 superseded).
 
 ### M8 — Progression
 - XP and Levels, Mastery per Topic, profile page with a Mastery chart.
@@ -100,8 +120,8 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 - Role selection at Level 5, Perk Trees, equip up to 3.
 - Server-authoritative `perk:use` in Casual Duels and Trials. Ranked lockout (unit tested). Effect visuals.
 
-### M10 — More floors, up to the Meta Spire
-- One floor per design doc: Setting, Henchmen, Boss, Hall. The top floor is Zark and the Meta Legion.
+### M10 — More floors, up to the Overstack
+- One floor per design doc: its type (Dominion, Ruin or Haven), Lord, Setting, Henchmen, Boss and Hall. Order from [the history research](./research/reports/History%20of%20computing%20for%20the%20Tower.md). The top floor belongs to the Tech Gods, the Overstack; its last Examiner is an AI rival.
 
 ### M11 — Public launch readiness
 - Redis presence and driver, multiple server processes, sticky sessions, deployment (measure regions on the real host).

@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 import { useFrame } from "@react-three/fiber"
 import { Html } from "@react-three/drei"
 import type { Group } from "three"
-import { CENTER_TO_FEET, RENDER_DELAY_MS, roomAt } from "@mcc/shared"
+import { CENTER_TO_FEET, RENDER_DELAY_MS } from "@mcc/shared"
 import { useFloor } from "../floor/FloorContext"
 import VoxelAvatar, { type AvatarMotion } from "./VoxelAvatar"
 import SpeechBubble from "../chat/SpeechBubble"
@@ -10,7 +10,7 @@ import { useBaseNet, type RosterEntry } from "../net/BaseNet"
 
 function RemoteClimber({ entry }: { entry: RosterEntry }) {
     const { buffers, clock, lastSaid } = useBaseNet()
-    const { playerPosRef } = useFloor()
+    const { playerPosRef, isShared } = useFloor()
     const said = lastSaid.get(entry.id)
     const group = useRef<Group>(null)
     // The Approach is solo: you only see someone while you're both in a shared room (the Hall).
@@ -26,7 +26,7 @@ function RemoteClimber({ entry }: { entry: RosterEntry }) {
         const pose = buffers.get(entry.id)?.sample(clock.serverNow(performance.now()) - RENDER_DELAY_MS)
         if (!g || !pose) return
         const me = playerPosRef.current
-        const visible = !!roomAt(pose.x, pose.z)?.shared && !!me && !!roomAt(me.x, me.z)?.shared
+        const visible = isShared(pose.x, pose.z) && !!me && isShared(me.x, me.z)
         g.visible = visible
         // State only on change: one re-render when someone enters or leaves view, not one per frame.
         if (visible !== shownRef.current) {

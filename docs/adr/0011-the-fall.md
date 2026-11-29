@@ -1,6 +1,6 @@
 # 0011 — The Fall: failing tests can drop you a floor
 
-**Status:** proposed · 2026-10-14 · rules to be tuned by playtesting
+**Status:** superseded by [ADR-0014](0014-tech-lords-and-floor-types.md) · 2026-11-29: nobody falls; failing a Lord's Test means serving · was proposed 2026-10-14
 
 ## Context
 The owner wants real stakes: "those who fail the test will fall to the previous floor." Falling is the strongest motivator in the game and the fastest way to make people quit if it feels unfair or griefable.

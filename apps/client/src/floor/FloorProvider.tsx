@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
-import { initialProgress, parseProgress, progressReducer, type RoomId } from "@mcc/shared"
+import { initialProgress, parseProgress, progressReducer, roomAt, type RoomId } from "@mcc/shared"
 import { FloorContext, sameInteractable, type FloorState, type Interactable } from "./FloorContext"
 import type { V3 } from "./layout"
 
@@ -18,7 +18,9 @@ function loadProgress() {
  * (beaten henchmen and the boss stay beaten across visits). With sign-in it
  * moves to the server, which will also grade every Task (M4b).
  */
-export function FloorProvider({ children }: { children: ReactNode }) {
+const testingFloorShared = (x: number, z: number) => !!roomAt(x, z)?.shared
+
+export function FloorProvider({ children, isShared = testingFloorShared }: { children: ReactNode; isShared?: (x: number, z: number) => boolean }) {
     const [progress, dispatch] = useReducer(progressReducer, undefined, loadProgress)
     const [room, setRoomState] = useState<RoomId | null>(null)
     const [nearby, setNearbyState] = useState<Interactable | null>(null)
@@ -65,8 +67,9 @@ export function FloorProvider({ children }: { children: ReactNode }) {
             teleportRef,
             setRoom,
             setNearby,
+            isShared,
         }),
-        [progress, room, nearby, encounter, openEncounter, closeEncounter, setRoom, setNearby],
+        [progress, room, nearby, encounter, openEncounter, closeEncounter, setRoom, setNearby, isShared],
     )
     return <FloorContext.Provider value={value}>{children}</FloorContext.Provider>
 }

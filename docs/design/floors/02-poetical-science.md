@@ -1,3 +1,5 @@
+> **Parked 2026-11-29** with Babbage's floor ([ADR-0015](../../adr/0015-floor-1-first-light-and-bright.md)). Where Ada's floor goes is open.
+
 # Floor 2: Poetical Science, the floor of Augusta Ada King, Countess of Lovelace
 
 > *"The Analytical Engine has no pretensions whatever to originate any thing. It can do whatever we know how to order it to perform."*
@@ -189,7 +191,7 @@ The finale, and the bridge to the AI era. Ada reads her own line aloud: *"The An
 - **Title:** "Poetical Scientist".
 - **Locker item:** the **Starlit Visor** (a new eyes style), plus the **flame** colour in Paint.
 - **The Objection Journal** gets its first entry (see GAME_DESIGN, *The thread*): her Objection, in her words.
-- Ada stays beaten forever, including after a Fall.
+- Ada stays beaten forever.
 
 ## 5. The Starloom (Floor 2's Floor Hall)
 
@@ -208,7 +210,7 @@ A glass dome on the Spire's highest island. The stars overhead are data: constel
   - *Duet*: win a Casual Duel against someone who arrived on Floor 2 after you.
   - *Cloudwalker*: find and listen to five Songclouds out on the islands.
 - **The Exam Gate, the Floor 2 Exam:** 5 Tasks at difficulty 2–3, weighted to **tracing and loops**, with one encoding Task. Pass 4 to climb to Floor 3.
-- **Fall rule:** from here on you can fall back to Floor 1 (see *The Fall* in GAME_DESIGN). Babbage stays beaten if you do.
+- **Floor type:** a Dominion under a fair Lord, Ada. Fail her Test and you serve in her Service (encoding cards, composing exercises) until you may retake it. Nobody falls a floor ([ADR-0014](../../adr/0014-tech-lords-and-floor-types.md)).
 
 ## 6. Art direction
 

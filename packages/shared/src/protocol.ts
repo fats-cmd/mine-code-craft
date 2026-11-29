@@ -2,7 +2,7 @@
 
 import type { Look } from './identity.ts'
 import { CENTER_TO_FEET } from './movement.ts'
-import { TESTING_FLOOR_BOUNDS } from './floors/testingFloor.ts'
+import { FIRST_LIGHT_BOUNDS } from './floors/firstLight.ts'
 
 export const BASE_ROOM = 'base'
 /** Default Base Instance size. Override on the server with BASE_MAX_CLIENTS. */
@@ -15,12 +15,16 @@ export const RENDER_DELAY_MS = PATCH_RATE_MS * 2
 /** How often the client reports its own position, at most. */
 export const MOVE_SEND_HZ = 20
 
-/** Walkable extent of the Base, which is Floor 1 (the Testing Floor) for now. */
-export const BASE_BOUNDS = TESTING_FLOOR_BOUNDS
+/**
+ * Walkable extent of the Base, which is Floor 1. First Light's valley also
+ * contains the parked Testing Floor's corridor (?floor=testing), so one
+ * bounds box serves both.
+ */
+export const BASE_BOUNDS = FIRST_LIGHT_BOUNDS
 export const Y_MIN = -35
 export const Y_MAX = 60
 
-/** Capsule-centre spawn point. */
+/** Capsule-centre spawn point: the Waking Glade (and the parked Testing Floor's arrival platform). */
 export const SPAWN = { x: 0, y: CENTER_TO_FEET + 0.5, z: 4 } as const
 /** Joiners are spread on a ring this wide around SPAWN instead of stacking inside each other.
  * Keep it under half the doorway width (2 m) so holding W from spawn walks you through the first door. */

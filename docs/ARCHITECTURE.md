@@ -157,7 +157,7 @@ const BaseState = schema({
 M4 adds `challenge:send|accept|decline|cancel`. Joiners spawn on a small ring around the spawn point (`spawnPoint()`), not stacked on one spot.
 
 **Join options carry the guest identity** (M2): `joinOrCreate("base", { name, look })`. The server never rejects a join over them:
-- `checkName()`: 3–16 characters, letters, digits, spaces and `_ . -`. Reserved names like admin, server, mod and Zark are blocked, compared ignoring case and punctuation. A bad name falls back to `Climber-xxxx`.
+- `checkName()`: 3–16 characters, letters, digits, spaces and `_ . -`. Reserved names like admin, server, mod and Zark (a retired villain name) are blocked, compared ignoring case and punctuation. A bad name falls back to `Climber-xxxx`.
 - `uniqueName()` numbers clashes (`Name#2`).
 - `parseLook()` replaces each invalid field with its default. Looks saved before a field existed get its default, so old saves keep working. Paint is decoded and re-encoded, which drops junk, duplicates and anything over the cap.
 
@@ -279,7 +279,7 @@ The **8 original problems** (formerly `server/problems/`) live in `content/chall
 | **Rank** | Glicko-2. Ranked Duels only. New Climbers start at 1500 / RD 350. | `server/progression/rating.ts` (pure, tested) |
 | **XP / Level** | XP for every Duel (win > draw > loss) and Trial. Level curve `xpFor(n) = 100·n^1.5`. | server |
 | **Mastery** | Per Topic: correct Submissions weighted by difficulty, decaying slowly. Shown as a radar or bars. | server, written to `mastery` |
-| **Floors** | Beat the floor's Boss (once), then pass its Floor Exam in the Hall to climb. Falling ([ADR-0011](adr/0011-the-fall.md), proposed) drops you one floor. | TrialRoom |
+| **Floors** | Beat the floor's Boss (once), then pass its Floor Exam in the Hall to climb. On a Dominion, failing the Lord's Test puts you in the Lord's Service ([ADR-0014](adr/0014-tech-lords-and-floor-types.md)); nobody falls a floor. | TrialRoom |
 | **Roles & Perks** | Pick a Role at Level 5. One Perk point per Level, spent in that Role's tree. Up to 3 Perks equipped. Respec costs a cooldown, not currency. | `packages/shared/perks` |
 | **Cosmetics** | Unlocked by Level, Floors, Boss clears and Titles. Inventory in Postgres. No payments in v1, but the schema has a `source` column so purchases could be added later. | server |
 
@@ -296,7 +296,7 @@ Perks are **data plus pure effect functions** in `packages/shared/perks`. The cl
 
 ### Floors: Henchmen and Bosses
 
-Game design lives in [`design/GAME_DESIGN.md`](design/GAME_DESIGN.md), and each floor gets its own doc ([Floor 1](design/floors/01-testing-floor.md)). Technically every encounter is the same thing: a solo `TrialRoom` run of Tasks (Challenges) with **Integrity** (hit points), a server clock and phase checkpoints. Henchmen are one Task; a Boss is 2–4 phases. A floor is content plus presentation, not new infrastructure. The top floor's Boss is Zark and the Meta Legion.
+Game design lives in [`design/GAME_DESIGN.md`](design/GAME_DESIGN.md), and each floor gets its own doc ([Floor 1](design/floors/01-testing-floor.md)). Technically every encounter is the same thing: a solo `TrialRoom` run of Tasks (Challenges) with **Integrity** (hit points), a server clock and phase checkpoints. Henchmen are one Task; a Boss is 2–4 phases. A floor is content plus presentation, not new infrastructure. The top floor belongs to the Tech Gods, the Overstack ([ADR-0014](adr/0014-tech-lords-and-floor-types.md)). Hands-on Task families (Trace, Build, Machine…) are pure TypeScript simulators in `packages/shared`; the server re-runs the Climber's construction to grade it ([CHALLENGES](design/CHALLENGES.md)).
 
 ---
 

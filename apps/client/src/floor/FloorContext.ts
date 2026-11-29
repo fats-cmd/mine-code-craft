@@ -22,6 +22,8 @@ export interface FloorState {
     /** Set to move the local Climber (dev teleports); Player consumes it. */
     teleportRef: RefObject<V3 | null>
     setRoom: (room: RoomId | null) => void
+    /** True where other Climbers are visible: the floor's Hall. The Approach is solo. */
+    isShared: (x: number, z: number) => boolean
     setNearby: (what: Interactable | null) => void
 }
 
