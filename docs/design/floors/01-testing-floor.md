@@ -129,7 +129,7 @@ The machine he designed and never saw built boots up, and you program it.
 - Title **"Engine Breaker"**.
 - The first page of **the Objection Journal**: Ada's line from the balcony (see GAME_DESIGN, *The thread*).
 - Cosmetic **Brass Goggles** (a new eyes part).
-- The boss stays beaten forever, including after a Fall.
+- The boss stays beaten forever.
 
 ## 5. The Testing Hall (Floor 1's Floor Hall)
 
@@ -144,7 +144,7 @@ The first shared space, and where the game becomes multiplayer. It's today's `Ba
   - *Show Me the Way*: say hello to a Climber who's been on Floor 1 longer than you.
   - *Practice Makes*: pass 3 Station Tasks.
 - **Exam Gate:** the **Floor 1 Exam**. Five mixed-Format Tasks at difficulty 2, and you must pass 4. Passing it climbs you to Floor 2.
-- **Fall rule:** none here. Floor 1 is the floor of the Tower.
+- **Floor type:** a Dominion under a fair Lord, Babbage. Fail his Test (the Floor 1 Exam) and you serve at his Engine, cranking tables, until you may retake it ([ADR-0014](../../adr/0014-tech-lords-and-floor-types.md)).
 
 ## 6. Art direction
 

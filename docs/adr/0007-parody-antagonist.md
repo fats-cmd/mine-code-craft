@@ -1,6 +1,6 @@
 # 0007 — The antagonist is a parody, not a real person, and the theme borrows no franchise IP
 
-**Status:** accepted · 2026-10-13
+**Status:** superseded by [ADR-0014](0014-tech-lords-and-floor-types.md) · 2026-11-29 · was accepted 2026-10-13
 
 ## Context
 The intended story is "defeat Mark Zuckerberg's army", in a game inspired by Tower of God. For a public game, naming or depicting a real person as a villain risks right-of-publicity and defamation claims and platform takedowns. Using a franchise's names, characters or terms risks copyright and trademark claims.

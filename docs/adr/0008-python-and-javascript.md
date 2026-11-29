@@ -13,3 +13,5 @@ Code, Fix and Predict Challenges support Python and JavaScript. The comparator w
 ## Consequences
 - Each Challenge needs a JS signature and starter, which roughly doubles authoring effort for Code and Fix.
 - No other languages without a new ADR, since each one adds a runner and per-language starter code for every Challenge.
+
+**Amended by [ADR-0014](0014-tech-lords-and-floor-types.md) (2026-11-29):** real code is for advanced and optional Tasks (late floors, bonus Tasks, Duels, the final Examiner). Most Tasks use the game's own hands-on simulators. No more languages are planned.

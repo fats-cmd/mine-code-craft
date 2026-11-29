@@ -69,6 +69,11 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 - **M4a++: Story rework ✅ (greybox):** Babbage alone is the boss. Ada is an NPC you follow up the Walk, who watches from a balcony and leaves through the Gate of Notes for Floor 2 ([ADR-0013](./adr/0013-the-towers-story.md)).
 - **M4b: Tasks ✅:** henchmen and the three boss phases run Challenges through the M3 engine. Passes land **Moves** and fails take **Counters** (GAME_DESIGN). Integrity, phase checkpoints, the boss staying beaten, the Gate of Notes. Moves and Counters are on-screen effects for now; avatar animations come with M4d. Details and known gaps: [Floor 1 build plan](./design/floors/01-testing-floor.md#8-build-plan).
 - **M4c: Floor-scoped Hall:** `BaseRoom` becomes `FloorRoom` with `filterBy(["floor"])` ([ADR-0009](./adr/0009-floor-scoped-presence.md)). The Testing Hall is Floor 1's Hall, with nameplates showing time on the floor.
+- **M4e: Hands-on Tasks** ([CHALLENGES](./design/CHALLENGES.md), [ADR-0014](./adr/0014-tech-lords-and-floor-types.md)): the first simulators, shared and unit tested, graded on the server.
+  - **Trace** first: Babbage's crank becomes filling the difference columns yourself, and the Store and Mill trace follows the cards.
+  - **Order** (Parsons) makes Firstbug fair for non-programmers.
+  - **Machine**: program the Analytical Engine with operation cards; `next_value` in code becomes an optional bonus.
+  - Done when someone who has never programmed can finish Floor 1.
 - **M4d: Art and sound pass:** hand-made voxel models (MagicaVoxel `.vox` loader) for the Examiners and henchmen, room detail, and the audio list.
 
 **Done when:** a brand-new player walks the Timeline, beats all five henchmen and Babbage, enters the Testing Hall, and sees the other Floor-1 players there.
@@ -86,11 +91,11 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 ### M6 — Queue, Stations, Quests
 - `QueueRoom` matchmaking per floor (Ranked + Casual). Practice Stations in the Hall. The quest board with the Floor 1 starter quests.
 
-### M7 — Climbing: Floor Exam, Floor 2, the Fall
+### M7 — Climbing: the Lord's Test, Floor 2, Service
 - Needs sign-in (M2b) for persistent floors.
-- Floor Exam gate. `current_floor` on profiles.
+- Floor Exam gate (the Lord's Test on a Dominion). `current_floor` on profiles.
 - **Floor 2, Poetical Science** (Ada Lovelace), built from its doc ([`design/floors/02-poetical-science.md`](./design/floors/02-poetical-science.md)). It needs a floor definition shared by both floors, a seeded `random()` in the runners, and a Web Audio player for the Compose phase.
-- The Fall as proposed in [ADR-0011](./adr/0011-the-fall.md): Strikes, Stake Duels, grace, at most one floor per day.
+- **Service** ([ADR-0014](./adr/0014-tech-lords-and-floor-types.md)): failing the Lord's Test keeps you on the floor doing the Lord's work until you may retake it. Nobody falls a floor (ADR-0011 superseded).
 
 ### M8 — Progression
 - XP and Levels, Mastery per Topic, profile page with a Mastery chart.
@@ -100,8 +105,8 @@ Floor 1 end to end, per [`design/floors/01-testing-floor.md`](./design/floors/01
 - Role selection at Level 5, Perk Trees, equip up to 3.
 - Server-authoritative `perk:use` in Casual Duels and Trials. Ranked lockout (unit tested). Effect visuals.
 
-### M10 — More floors, up to the Meta Spire
-- One floor per design doc: Setting, Henchmen, Boss, Hall. The top floor is Zark and the Meta Legion.
+### M10 — More floors, up to the Overstack
+- One floor per design doc: its type (Dominion, Ruin or Haven), Lord, Setting, Henchmen, Boss and Hall. Order from [the history research](./research/reports/History%20of%20computing%20for%20the%20Tower.md). The top floor belongs to the Tech Gods, the Overstack; its last Examiner is an AI rival.
 
 ### M11 — Public launch readiness
 - Redis presence and driver, multiple server processes, sticky sessions, deployment (measure regions on the real host).

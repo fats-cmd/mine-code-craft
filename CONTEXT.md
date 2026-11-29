@@ -9,7 +9,7 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | Term | Meaning | Avoid |
 |---|---|---|
 | **Climber** | A signed-in player. Has a profile, avatar, Role, Rank and Level. | user (fine in auth code only), hero |
-| **Opponent** | The other Climber in a Duel. | enemy (reserved for the Legion) |
+| **Opponent** | The other Climber in a Duel. | enemy (reserved for the Tower's monsters and Lords) |
 | **Guest** | A Climber who hasn't signed in. Their name and Look live in their browser and are sent when joining. Everything works except anything that needs to be saved (Rank, XP). | anonymous |
 | **Locker** | The character editor shown before entering the Base (and from "Edit character"): outfit slots, build, stance and Paint on a rotating stage. | creator, wardrobe |
 | **Look** | How a Climber's avatar appears: colours, parts (hair, headwear, eyes, top, bottoms, shoes), build, stance and Paint. Edited in the Locker; Cosmetics extend it later. | skin (means the skin colour only), outfit |
@@ -32,12 +32,13 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | Term | Meaning |
 |---|---|
 | **Challenge** | One unit of content: a single question or problem. It has a **Format**, a **Topic**, a **Difficulty** (1–5) and server-side answers. |
-| **Format** | The kind of Challenge. Exactly four: **Code** (write a function, graded against hidden cases), **Fix** (given buggy code, make it pass), **Predict** (read a snippet and type its exact output), **Quiz** (multiple choice). |
+| **Format** | The kind of Challenge. Built today: **Code** (write a function, graded against hidden cases), **Fix** (given buggy code, make it pass), **Predict** (read a snippet and type its exact output), **Quiz** (multiple choice). Planned hands-on families: **Trace**, **Order**, **Build**, **Machine**, **Route**, **Investigate**, **Tune**, **Decode** ([CHALLENGES](docs/design/CHALLENGES.md)). Real code (Code, Fix) is for advanced and optional Tasks. |
+| **Artifact** | Something a Climber built (a circuit, a program) that becomes a part they can use on later floors. Re-tested wherever it's reused; a stock part is always available. |
 | **Language** | `python` or `javascript`. Applies to Code, Fix and Predict. Quiz is language-agnostic. |
 | **Topic** | A CS area tag: `arrays`, `strings`, `hashing`, `recursion`, `graphs`, `big-o`, `sql`, `networking`… Drives Mastery. |
 | **Duel** | A PvP battle between two Climbers: **best of 3 Rounds**. |
 | **Round** | One segment of a Duel, played on one Format with its own clock. The first correct answer (or the higher score for Quiz) wins the Round. |
-| **Stake Duel** | An opt-in Duel where both players stake their floor: the loser takes a Strike ([ADR-0011](docs/adr/0011-the-fall.md), proposed). |
+| **Stake Duel** | An opt-in Duel where both players stake something. It no longer risks your floor; what it risks is to be redesigned ([ADR-0014](docs/adr/0014-tech-lords-and-floor-types.md)). |
 | **Move** | The blow your Climber lands when a Task passes: a punch, kick or push, or a combo finisher for Code. Presentation only. Against an Examiner it hits their guard, never their body. |
 | **Counter** | The hit you take when a Task fails or times out: knockback and −1 Integrity. |
 | **Henchman boss** | A named figure ending a wing or section (e.g. Menabrea on Floor 2): two or three Tasks with Integrity checkpoints, but no phases. |
@@ -51,7 +52,7 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **Boss** | A floor's signature fight: 2–4 phases, each a Task or a short run of them. Beaten once, it stays beaten. |
 | **Examiner** | A Boss who is a real historical computing pioneer (Floor 1: Babbage; Floor 2: Lovelace). Portrayed as demanding and fair, never mocked ([ADR-0010](docs/adr/0010-historical-figures-as-examiners.md)). |
 | **Integrity** | A Climber's hit points during an Approach or Boss fight. A wrong answer or timeout costs 1. At 0 you retry from the last checkpoint. |
-| **Floor Exam** | The Trial in a Floor Hall that climbs you to the next floor. |
+| **Floor Exam** | The Trial in a Floor Hall that climbs you to the next floor. On a Dominion it is **the Lord's Test**; on a Ruin, the restored floor; on a Haven, graduation. |
 | **Trial** | A single-player run against Challenges: Station practice, a Floor Exam, or a Standing Exam. |
 | **the Guide** | The Tower's guide: explains each mechanic in a line or two, floor after floor. An original character whose **name and design are still to come** (the owner will design it). For now it is a small glowing voxel cube with on-screen lines. |
 | **Submission** | One graded attempt at a Challenge: the source or answer, the result, and timing. Always graded by the server. |
@@ -61,19 +62,23 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | Term | Meaning |
 |---|---|
 | **Rank** | Ranked skill rating (Glicko-2). Used for queue matchmaking and leaderboards. |
-| **Strike** | A mark against your standing on a floor. Three Strikes and you Fall. Passing Tasks heals them. |
-| **Fall** | Dropping to the previous floor's Hall. Never below Floor 1, at most once per 24 h. |
+| **Service** | Where you stay after failing a Lord's Test: you do the Lord's work (Tasks from the topics you missed) until you may retake it. Replaces the Fall ([ADR-0014](docs/adr/0014-tech-lords-and-floor-types.md)). |
+| ~~Strike~~, ~~Fall~~ | *Retired* with ADR-0011. Nobody falls a floor. |
 | **XP / Level** | Earned from every Duel and Trial. Levels unlock Perk points and cosmetics. |
 | **Mastery** | Per-Topic progress, so Climbers can see what they're good at. |
 | **Role** | The Climber's class, picked once and changeable later. Each Role has a **Perk Tree**. Working set: **Debugger**, **Speedster**, **Architect**, **Scout**. |
 | **Perk** | An anime-style ability unlocked in a Perk Tree. It has limited **Charges** per Duel and only works in Casual Duels and Trials. The server applies every Perk effect. |
 | **Cosmetic** | An avatar part, colour, aura, title or victory animation. No gameplay effect. Earned in v1, designed so it could be sold later. |
-| **Title** | A Cosmetic shown under your name, e.g. *"Breaker of the Meta Legion"*. |
+| **Title** | A Cosmetic shown under your name, e.g. *"Engine Breaker"*. |
 
-## The antagonist
+## The Lords
 
 | Term | Meaning |
 |---|---|
-| **Meta Legion** | The army that holds the Tower's upper floors. A parody stand-in for Big Tech. It is never a real person or company by name or likeness ([ADR-0007](docs/adr/0007-parody-antagonist.md)). |
-| **Zark** | The Legion's leader (working name), fought as the Boss of the Meta Spire. |
-| **Meta Spire** | The top floor, where Zark and the Legion are the Boss. |
+| **Tech Lord** | The ruler of a floor. Climbed the Tower through history; can be good or bad. Historical pioneers (dead 70+ years) are Lords by name, as Examiners; Lords of living or recent eras are **archetypes**: original characters embodying an era's idea, never a real person, company or trademark ([ADR-0014](docs/adr/0014-tech-lords-and-floor-types.md)). |
+| **Tech Gods** | The highest Lords, who control the systems everyone depends on. As a group: **the Overstack** (working name). |
+| **Dominion** | A floor its Lord still rules. You pass the Lord's Test to climb, or stay in their Service. |
+| **Ruin** | A floor whose Lord fell, beaten by Lords above, leaving it broken. You restore it and save its people. |
+| **Haven** | A floor held by a good Lord or mentor, where you train and earn tools for the floors above. |
+| **Lord's Test** | A Dominion's Floor Exam: pass and climb, fail and serve. |
+| ~~Meta Legion~~, ~~Zark~~, ~~Meta Spire~~ | *Retired* with ADR-0007. The top belongs to the Overstack. |
