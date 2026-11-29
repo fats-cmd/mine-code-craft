@@ -1,4 +1,6 @@
-# Floor 1: The Testing Floor
+# The Testing Floor (Babbage's floor) — parked
+
+> **Parked 2026-11-29** ([ADR-0015](../../adr/0015-floor-1-first-light-and-bright.md)). Floor 1 is now [First Light](01-first-light.md), a concept floor for complete beginners. This design and its code stay in the repo until the owner decides where Babbage's floor goes. Below, "Floor 1" means this design's original place.
 
 > *"The Analytical Engine weaves algebraical patterns just as the Jacquard-loom weaves flowers and leaves."*
 > Ada Lovelace, 1843

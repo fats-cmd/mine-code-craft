@@ -1,3 +1,5 @@
+> **Parked 2026-11-29** with Babbage's floor ([ADR-0015](../../adr/0015-floor-1-first-light-and-bright.md)). Where Ada's floor goes is open.
+
 # Floor 2: Poetical Science, the floor of Augusta Ada King, Countess of Lovelace
 
 > *"The Analytical Engine has no pretensions whatever to originate any thing. It can do whatever we know how to order it to perform."*

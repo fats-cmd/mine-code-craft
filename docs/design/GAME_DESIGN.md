@@ -60,7 +60,8 @@ Decision record: [ADR-0014](../adr/0014-tech-lords-and-floor-types.md).
 | **Haven** | A good Lord or mentor | **Train**: solve problems, earn tools and skills | The mentor's graduation Trial | Practice; no stakes |
 
 **Who the Lords are:**
-- **Historical pioneers** (dead 70+ years) are Lords by name, as Examiners: fair and proud, never villains (ADR-0010). Babbage holds Floor 1, Ada Floor 2, Turing Floor 3.
+- **Historical pioneers** (dead 70+ years) are Lords by name, as Examiners: fair and proud, never villains (ADR-0010). Babbage, Ada and Turing hold floors (their placement is open, ADR-0015).
+- **A real living person** may appear by name and likeness only with their written permission: **Bright**, the owner's colleague, keeps Floor 1 (ADR-0015).
 - **Lords from living or recent eras are archetypes.** Each embodies an era's idea, not a person. Players recognise the era; no real name (or near-miss), likeness, company, trademark or logo is used, and nobody real is accused of anything. A lawyer reviews every Lord before launch.
 
 **Examples** (working names; floor numbers open):
@@ -187,12 +188,13 @@ On a Dominion, failing the Lord's Test keeps you on the floor in the Lord's **Se
 
 ## Planned floors (sketch)
 
-Floors 1 and 2 are designed in detail. Each later floor gets its own doc before it's built. This order follows [the computing-history research](../research/reports/History%20of%20computing%20for%20the%20Tower.md), where each era fixed the previous era's failure. Pre-Babbage history (abacus, Pascal, Leibniz, Jacquard) lives in Floor 1's Timeline Walk. Floor numbers past 3, and where the archetype floors (the Endless Feed, Hollowcrest, the Open Stacks) go, are not decided.
+Floor 1 is designed in detail; Babbage's and Ada's floors are designed but **parked** (ADR-0015), and where they go is open. Each later floor gets its own doc before it's built. This order follows [the computing-history research](../research/reports/History%20of%20computing%20for%20the%20Tower.md), where each era fixed the previous era's failure. Floor 1 teaches the concepts first, with no history and no code; pre-Babbage history appears there only as optional Codex secrets. Floor numbers past 3, and where the archetype floors (the Endless Feed, Hollowcrest, the Open Stacks) go, are not decided.
 
 | Floor | Working name | Type and Lord | Real span and topic |
 |---|---|---|---|
-| 1 | **The Testing Floor** ([doc](floors/01-testing-floor.md)) | Dominion: Charles Babbage (Ada appears as an NPC you chase) | Prehistory–1871: counting, mechanical calculation, finite differences, the Store and the Mill |
-| 2 | **Poetical Science** ([doc](floors/02-poetical-science.md)) | Dominion: Ada Lovelace (henchman bosses Menabrea and De Morgan; host Mary Somerville) | 1840–1843: algorithms and loops (Note G), general-purpose computing, Lovelace's Objection |
+| 1 | **First Light** ([doc](floors/01-first-light.md)) | Haven: **Bright**, its keeper, stuck at the gate until you free it together; then his Test | Computing concepts, no code: algorithms, bits, decisions, loops, memory, sorting, searching, stacks, queues, maps |
+| *parked* | The Testing Floor ([doc](floors/01-testing-floor.md)) | Dominion: Charles Babbage | Prehistory–1871: mechanical calculation, finite differences, the Store and the Mill |
+| *parked* | Poetical Science ([doc](floors/02-poetical-science.md)) | Dominion: Ada Lovelace | 1840–1843: Note G, general-purpose computing, Lovelace's Objection |
 | 3 | The Codebreakers' Hut (working) | Dominion: Alan Turing | 1847–1936: Boole, Frege, Hollerith, Hilbert, the Turing machine; his 1950 reply to Ada as a flash-forward |
 | 4 | *to name* | Homage Lords | 1937–1946, wings in any order (they were secret and simultaneous): Shannon's relays, Zuse, Colossus, the Mark I and the moth, ENIAC |
 | 5 | *to name* | Homage Lord | 1945–1950: the stored program (EDVAC, the Manchester Baby, EDSAC) |

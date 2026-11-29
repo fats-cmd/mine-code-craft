@@ -22,7 +22,7 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **Floor** | One level of the Tower, and its own world. Built from a **Setting**, **Henchmen**, a **Boss**, a **Floor Hall** and a **Floor Exam** ([design](docs/design/GAME_DESIGN.md)). Your **current floor** decides which Hall you can enter. |
 | **Setting** | A floor's place, story and mood: the 3D environment you walk through. |
 | **Approach** | The solo route through a floor's Setting, past its Henchmen, to its Boss. |
-| **Floor Hall** | A floor's shared space, holding every Climber whose current floor it is. Quests, Stations, Duels and chat happen here. Floor 1's Hall is the **Testing Hall**. |
+| **Floor Hall** | A floor's shared space, holding every Climber whose current floor it is. Quests, Stations, Duels and chat happen here. Floor 1's Hall is **the Clearing** (it was the Testing Hall on the parked Babbage floor). |
 | **Hall Instance** | One running copy of a Floor Hall: up to ~50 Climbers (code: today `BaseRoom`, becoming `FloorRoom` in M4). |
 | **Station** | A fixed place in a Floor Hall (a terminal or arena pad) that you walk up to. It starts a Trial or a Duel queue. |
 | **Base** | *Old name* (M0–M2) for the shared hub, which is now Floor 1's Testing Hall. Still the name in code until M4 renames it. |
@@ -70,6 +70,17 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **Perk** | An anime-style ability unlocked in a Perk Tree. It has limited **Charges** per Duel and only works in Casual Duels and Trials. The server applies every Perk effect. |
 | **Cosmetic** | An avatar part, colour, aura, title or victory animation. No gameplay effect. Earned in v1, designed so it could be sold later. |
 | **Title** | A Cosmetic shown under your name, e.g. *"Engine Breaker"*. |
+
+## Floor 1: First Light
+
+| Term | Meaning |
+|---|---|
+| **First Light** | Floor 1 (working name): an open valley that teaches computing concepts with no code ([design](docs/design/floors/01-first-light.md), [ADR-0015](docs/adr/0015-floor-1-first-light-and-bright.md)). |
+| **Bright** | Floor 1's keeper and the Climber's guide: he got stuck at the gate, you free it together, then he gives his own Test. A real person who agreed to appear. |
+| **The Tangle** | The creature of disorder choking Floor 1's gate; beaten by putting the valley in order. |
+| **Glitch** | A small creature broken loose from the Tangle, roaming Floor 1's paths; beaten with a short mini-challenge. |
+| **Card bot** | Floor 1's lantern-bot, programmed with cards (step, turn, if, repeat): the Machine family for beginners. |
+| **The Clearing** | Floor 1's Hall: the lobby and checkpoint beyond the gate. |
 
 ## The Lords
 
