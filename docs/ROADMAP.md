@@ -61,7 +61,14 @@ Guide: [`design/CHARACTERS.md`](./design/CHARACTERS.md).
 **Replanned 2026-11-29** ([ADR-0015](./adr/0015-floor-1-first-light-and-bright.md)): Floor 1 becomes **First Light**, an open-world valley kept by Bright that teaches computing concepts with no code ([design](./design/floors/01-first-light.md)). The steps below up to M4e built the old Babbage floor, now parked. Its fight engine, Tasks, Hall and voxel tools carry over.
 
 - **M4f: First Light** (the new v0.1), in this order:
-  1. Greybox valley, walkable end to end, with Bright as a placeholder guide.
+  1. **Greybox valley ✅:** walkable end to end (`apps/client/src/valley/`, layout and progress in `packages/shared/src/floors/firstLight.ts`).
+     - Ground, river, lake, edge cliffs, a pine forest and one landmark per place.
+     - The Tower on the horizon (it ignores the fog), and the Tangle plugging the gate.
+     - Bright at his camp, with his call, first meeting and later lines.
+     - Pads showing name, idea, time, XP and whether they're open.
+     - Bright's notes (J), and the Clearing, the only place you see other Climbers.
+     - `?debug` teleports and progress toggles.
+     - Pads say "coming soon" until each place's challenge is built. The parked Babbage floor is at `?floor=testing`.
   2. The card bot (Machine family) and its three zones.
   3. The other hands-on zones.
   4. Glitches, the Tangle and Bright's Test.

@@ -1,10 +1,10 @@
-import { Suspense, useState } from "react"
+import { Suspense, useState, type ReactNode } from "react"
 import { Canvas } from "@react-three/fiber"
 import { KeyboardControls, PerformanceMonitor, StatsGl } from "@react-three/drei"
 import { Physics } from "@react-three/rapier"
 import { NeutralToneMapping } from "three"
 import { Leva } from "leva"
-import type { JoinOptions } from "@mcc/shared"
+import { inClearing, type JoinOptions } from "@mcc/shared"
 import Player from "./avatar/Player"
 import RemoteClimbers from "./avatar/RemoteClimbers"
 import { controlMap } from "./avatar/controls"
@@ -19,6 +19,11 @@ import TestingFloor from "./floor/TestingFloor"
 import { FOG_FAR, FOG_NEAR, SKY } from "./floor/Sun"
 import FloorHud from "./floor/FloorHud"
 import DevFloorControls, { DevPosition } from "./floor/DevFloorControls"
+import { ValleyProvider } from "./valley/ValleyProvider"
+import Valley from "./valley/Valley"
+import { VALLEY_FOG } from "./valley/fog"
+import ValleyHud from "./valley/ValleyHud"
+import ValleyDevControls, { ValleyDevPosition } from "./valley/ValleyDevControls"
 import TrialApp from "./trial/TrialApp"
 import ArtTest from "./artTest/ArtTest"
 
@@ -51,13 +56,20 @@ function Game() {
 	return <Base identity={identity} onEditCharacter={() => setInBase(false)} />
 }
 
+/**
+ * Which Floor 1 to play. First Light is the floor (ADR-0015); the parked
+ * Babbage floor stays reachable for reference with ?floor=testing.
+ */
+const TESTING_FLOOR = new URLSearchParams(window.location.search).get("floor") === "testing"
+
 function Base({ identity, onEditCharacter }: { identity: JoinOptions; onEditCharacter: () => void }) {
 	const { physicsDebug, showPerf } = useDevControls()
 	const [dpr, setDpr] = useState(1.5)
 	const [shadows, setShadows] = useState(true)
 	return (
 		<BaseNetProvider join={identity}>
-		<FloorProvider>
+		<FloorProvider isShared={TESTING_FLOOR ? undefined : inClearing}>
+		<MaybeValley>
 			<div className="relative w-full h-full">
 				<KeyboardControls map={controlMap}>
 					<Canvas
@@ -68,7 +80,7 @@ function Base({ identity, onEditCharacter }: { identity: JoinOptions; onEditChar
 						gl={{ toneMapping: NeutralToneMapping }}
 					>
 						<color attach="background" args={[SKY]} />
-						<fog attach="fog" args={[SKY, FOG_NEAR, FOG_FAR]} />
+						<fog attach="fog" args={TESTING_FLOOR ? [SKY, FOG_NEAR, FOG_FAR] : [SKY, VALLEY_FOG.near, VALLEY_FOG.far]} />
 						{/* Slow frames: drop the resolution first, then shadows (they stay off; flapping would recompile shaders). */}
 						<PerformanceMonitor
 							onIncline={() => setDpr(1.5)}
@@ -77,7 +89,7 @@ function Base({ identity, onEditCharacter }: { identity: JoinOptions; onEditChar
 						{showPerf && <StatsGl className="dev-stats" />}
 						<Suspense fallback={null}>
 							<Physics debug={physicsDebug} timeStep="vary">
-								<TestingFloor />
+								{TESTING_FLOOR ? <TestingFloor /> : <Valley />}
 								<Player />
 							</Physics>
 							{/* Remote avatars are drawn, not simulated: no physics bodies. */}
@@ -91,17 +103,23 @@ function Base({ identity, onEditCharacter }: { identity: JoinOptions; onEditChar
 				>
 					Edit character
 				</button>
-				<FloorHud />
+				{TESTING_FLOOR ? <FloorHud /> : <ValleyHud />}
 				<ChatPanel />
 				<div className="pointer-events-none absolute bottom-3 left-3 rounded bg-black/50 px-3 py-2 font-mono text-xs text-white">
 					click to look · WASD move · Shift run · Space jump · Enter chat · Esc or F release mouse
 				</div>
 				<StatusBadge />
 				<Leva hidden={!DEV_TOOLS} collapsed titleBar={{ title: "debug", position: { x: 0, y: 48 } }} />
-				{DEV_TOOLS && <DevFloorControls />}
-				{DEV_TOOLS && <DevPosition />}
+				{DEV_TOOLS && (TESTING_FLOOR ? <DevFloorControls /> : <ValleyDevControls />)}
+				{DEV_TOOLS && (TESTING_FLOOR ? <DevPosition /> : <ValleyDevPosition />)}
 			</div>
+		</MaybeValley>
 		</FloorProvider>
 		</BaseNetProvider>
 	);
+}
+
+/** First Light's state sits inside the FloorProvider (it shares its input block); the parked floor doesn't need it. */
+function MaybeValley({ children }: { children: ReactNode }) {
+	return TESTING_FLOOR ? <>{children}</> : <ValleyProvider>{children}</ValleyProvider>
 }

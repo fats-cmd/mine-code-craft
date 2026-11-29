@@ -105,7 +105,10 @@ New:
 
 ## 10. Build plan (proposal)
 
-1. **Greybox valley:** terrain, paths, zone markers and pads, the gate in view, Bright as a placeholder NPC with dialogue. Walkable end to end, no challenges yet.
+1. **Greybox valley ✅:** terrain, paths, zone markers and pads, the gate in view, Bright as a placeholder NPC with dialogue. Walkable end to end, no challenges yet. Built 2026-11-29.
+   - Code: `apps/client/src/valley/`, with layout and progress in `packages/shared/src/floors/firstLight.ts`.
+   - The valley is 240 × 235 m. You wake at the south end, and the gate and the Clearing are at the north.
+   - Bright's look is a placeholder Climber until his likeness is built. His lines are in `valley/bright.ts`.
 2. **The card bot:** simulator plus tests, then the Lantern Road, the Forking Woods and the Mill.
 3. **Hands-on zones:** Switchback Falls, the Market, the Log Jam, the Lost Library, the Bakery and the Quay, the Ferry Stones.
 4. **Glitches, the Tangle and Bright's Test.**
