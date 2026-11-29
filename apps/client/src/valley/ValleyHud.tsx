@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { CARDBOT_ZONES, FIRST_LIGHT_ZONES, GLITCHES, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
+import { FIRST_LIGHT_ZONES, GLITCHES, PLAYABLE_ZONES, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
 import GlitchFight from "../cardbot/GlitchFight"
 import ZoneTrial from "../cardbot/ZoneTrial"
 import { isTyping } from "../chat/typing"
@@ -146,7 +146,7 @@ export default function ValleyHud() {
 }
 
 /** A place you can play now: its challenge exists and it's open (or already done, for a replay). */
-const playable = (p: ValleyProgress, id: ZoneDef["id"]) => CARDBOT_ZONES.includes(id) && (zoneOpen(p, id) || p.cleared.includes(id))
+const playable = (p: ValleyProgress, id: ZoneDef["id"]) => PLAYABLE_ZONES.includes(id) && (zoneOpen(p, id) || p.cleared.includes(id))
 
 function Speech({ speaker, text, more = false }: { speaker: string; text: string; more?: boolean }) {
     return (
@@ -163,7 +163,7 @@ function PadCard({ zone, progress, compact = false }: { zone: ZoneDef; progress:
     const cleared = progress.cleared.includes(zone.id)
     const open = zoneOpen(progress, zone.id)
     const missing = zone.needs.filter((n) => !progress.cleared.includes(n)).map((n) => FIRST_LIGHT_ZONES.find((z) => z.id === n)!.name)
-    const ready = CARDBOT_ZONES.includes(zone.id)
+    const ready = PLAYABLE_ZONES.includes(zone.id)
     const status = cleared
         ? ready ? "In order ✓ · E to play again" : "In order ✓"
         : !progress.metBright

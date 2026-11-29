@@ -2,7 +2,7 @@
 // the valley's paths (docs/design/floors/01-first-light.md §3). Each is made
 // of one kind of disorder, so it can only be beaten with the idea a place
 // teaches: put that place in order first. Their fights are short card-bot
-// puzzles (GLITCH_LEVELS). Pure data: the client draws and moves them; the
+// puzzles (GLITCH_LEVELS, GLITCH_PUZZLES). Pure data: the client draws and moves them; the
 // server grades their fights like any card-bot level.
 
 import type { ZoneId } from './firstLight.ts'
@@ -21,7 +21,7 @@ export interface GlitchDef {
   patrol: [[number, number], [number, number]]
   /** Seconds for one there-and-back. */
   period: number
-  /** Its fight: card-bot levels, one drawn per fight. Empty until its place's challenge exists. */
+  /** Its fight: card-bot or puzzle levels, one drawn per fight. */
   levels: string[]
 }
 
@@ -54,13 +54,13 @@ export const GLITCHES: readonly GlitchDef[] = [
     id: 'flickerwisp-falls', kind: 'flickerwisp', name: 'Flickerwisp',
     flavor: 'A moth of lamps that blink on and off, spelling numbers nobody can read.',
     weakness: 'switchback-falls', patrol: [[44, -8], [32, -14]], period: 12,
-    levels: [],
+    levels: ['glitch-wisp-1', 'glitch-wisp-2'],
   },
   {
     id: 'jumbleback-river', kind: 'jumbleback', name: 'Jumbleback',
     flavor: "A crab whose shell is a heap of blocks in no order at all. It hates anything sorted.",
     weakness: 'log-jam', patrol: [[40, -72], [62, -72]], period: 15,
-    levels: [],
+    levels: ['glitch-jumble-1', 'glitch-jumble-2'],
   },
 ]
 

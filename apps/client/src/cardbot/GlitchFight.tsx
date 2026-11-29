@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react"
-import { GLITCHES, levelById } from "@mcc/shared"
+import { GLITCHES, valleyLevel } from "@mcc/shared"
 import { useValley } from "../valley/ValleyContext"
 import LevelPanel from "./LevelPanel"
+import PuzzlePanel from "../puzzles/PuzzlePanel"
 
-// A Glitch fight: one short card-bot puzzle on an idea you've already learned.
+// A Glitch fight: one short puzzle (card bot or hands-on) on an idea you've already learned.
 // A miss lets the Glitch counter (one of three sparks gone); lose them all and
 // it slips away to try again later. Solve it and it's zapped.
 
@@ -14,7 +15,8 @@ export default function GlitchFight({ id }: { id: string }) {
     const def = GLITCHES.find((g) => g.id === id)!
     // A different puzzle each time you face this kind of Glitch.
     const [pick] = useState(() => Math.floor(Math.random() * def.levels.length))
-    const level = levelById(def.levels[pick])!
+    const found = valleyLevel(def.levels[pick])!
+    const level = found.level
     const [sparks, setSparks] = useState(SPARKS)
     const [result, setResult] = useState<"won" | "fled" | null>(null)
     const [hit, setHit] = useState(0)
@@ -60,7 +62,11 @@ export default function GlitchFight({ id }: { id: string }) {
                     </button>
                 </header>
                 {result === null ? (
-                    <LevelPanel level={level} onPass={() => setResult("won")} onMiss={miss} />
+                    found.type === "cardbot" ? (
+                        <LevelPanel level={found.level} onPass={() => setResult("won")} onMiss={miss} />
+                    ) : (
+                        <PuzzlePanel level={found.level} onPass={() => setResult("won")} onMiss={miss} />
+                    )
                 ) : (
                     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
                         <div className={`text-5xl font-black ${result === "won" ? "text-amber-300" : "text-fuchsia-300"}`}>{result === "won" ? "Zapped!" : "It got away!"}</div>

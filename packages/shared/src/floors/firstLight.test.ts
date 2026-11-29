@@ -101,14 +101,15 @@ describe('valley progress', () => {
 describe('Glitches', () => {
   it('roam inside the valley, outside the Clearing, and fight with real card-bot levels', async () => {
     const { GLITCHES, glitchAt } = await import('./glitches.ts')
-    const { levelById } = await import('../cardbot/levels.ts')
+    const { valleyLevel } = await import('../puzzles/levels.ts')
     for (const g of GLITCHES) {
       for (const p of g.patrol) {
         expect(inside(p), g.id).toBe(true)
         expect(inClearing(...p)).toBe(false)
       }
       expect(FIRST_LIGHT_ZONES.some((z) => z.id === g.weakness)).toBe(true)
-      for (const id of g.levels) expect(levelById(id)?.zone, `${g.id}: ${id}`).toBe(g.weakness)
+      expect(g.levels.length, g.id).toBeGreaterThan(0)
+      for (const id of g.levels) expect(valleyLevel(id)?.level.zone, `${g.id}: ${id}`).toBe(g.weakness)
       const a = glitchAt(g, 0)
       expect([a.x, a.z]).toEqual(g.patrol[0])
       const half = glitchAt(g, g.period / 2)

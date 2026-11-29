@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react"
-import { FIRST_LIGHT_ZONES, levelsFor, type ZoneId } from "@mcc/shared"
+import { FIRST_LIGHT_ZONES, valleyLevelsFor, type ZoneId } from "@mcc/shared"
 import { useValley } from "../valley/ValleyContext"
 import LevelPanel from "./LevelPanel"
+import PuzzlePanel from "../puzzles/PuzzlePanel"
 
 /**
- * A place's challenge: its card-bot levels in order. It resumes at the first
+ * A place's challenge: its levels in order (card bot or hands-on puzzle). It resumes at the first
  * level you haven't solved, and the place is in order once they're all done.
  */
 export default function ZoneTrial({ zone, onClose }: { zone: ZoneId; onClose: () => void }) {
     const { progress, dispatch } = useValley()
     const def = FIRST_LIGHT_ZONES.find((z) => z.id === zone)!
-    const levels = levelsFor(zone)
+    // the place's levels, card bot or puzzle alike
+    const levels = valleyLevelsFor(zone).map((v) => v.level)
+    const kinds = valleyLevelsFor(zone)
     const firstOpen = levels.findIndex((l) => !progress.solved.includes(l.id))
     const [index, setIndex] = useState(firstOpen < 0 ? 0 : firstOpen)
     const [passed, setPassed] = useState(false)
@@ -65,7 +68,10 @@ export default function ZoneTrial({ zone, onClose }: { zone: ZoneId; onClose: ()
                         Back to the valley <span className="text-slate-500">(Esc)</span>
                     </button>
                 </header>
-                <LevelPanel key={level.id} level={level} onPass={pass} />
+                {(() => {
+                    const v = kinds[index]
+                    return v.type === "cardbot" ? <LevelPanel key={level.id} level={v.level} onPass={pass} /> : <PuzzlePanel key={level.id} level={v.level} onPass={pass} />
+                })()}
                 {passed && (
                     <footer className="flex items-center gap-3 border-t border-white/10 px-5 py-3">
                         <span className="text-sm text-amber-200">
