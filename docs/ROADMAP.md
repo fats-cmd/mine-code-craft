@@ -69,9 +69,9 @@ Guide: [`design/CHARACTERS.md`](./design/CHARACTERS.md).
      - Bright's notes (J), and the Clearing, the only place you see other Climbers.
      - `?debug` teleports and progress toggles.
      - Pads say "coming soon" until each place's challenge is built. The parked Babbage floor is at `?floor=testing`.
-  2. The card bot (Machine family) and its three zones.
+  2. **The card bot ✅** (the Machine family) and its three places: the Lantern Road, the Forking Woods and the Mill. The levels are graded on the server against hidden layouts.
   3. The other hands-on zones.
-  4. Glitches, the Tangle and Bright's Test.
+  4. Glitches ✅ and the Tangle's design ✅. Five designed Glitches roam the valley, three of them fightable now; the Tangle loses a tendril per place. Still to come: the Tangle fight and Bright's Test.
   5. The Clearing as lobby and checkpoint (folds in M4c).
   6. Art and sound, including Bright's likeness.
 

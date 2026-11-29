@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { button, useControls } from "leva"
-import { BRIGHT_CAMP, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, SPAWN } from "@mcc/shared"
+import { BRIGHT_CAMP, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, GLITCHES, SPAWN } from "@mcc/shared"
 import { useFloor } from "../floor/FloorContext"
 import { useValley } from "./ValleyContext"
 
@@ -19,6 +19,10 @@ export default function ValleyDevControls() {
             "→ Bright's camp": button(() => (teleportRef.current = [BRIGHT_CAMP[0] + 2, 2, BRIGHT_CAMP[1] + 3])),
             ...Object.fromEntries(
                 FIRST_LIGHT_ZONES.map((z) => [`→ ${z.name}`, button(() => (teleportRef.current = [z.pad[0], 2, z.pad[1] + 1.5]))]),
+            ),
+            // to one end of each Glitch's patrol: it comes to you
+            ...Object.fromEntries(
+                GLITCHES.map((g) => [`→ ${g.name} (${g.id})`, button(() => (teleportRef.current = [g.patrol[0][0] + 1.5, 2, g.patrol[0][1] + 1.5]))]),
             ),
             "→ the gate": button(() => (teleportRef.current = [FIRST_LIGHT_GATE[0], 2, FIRST_LIGHT_GATE[1] + 5])),
             "→ the Clearing": button(() => (teleportRef.current = [0, 2, -180])),

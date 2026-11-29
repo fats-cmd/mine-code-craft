@@ -7,7 +7,9 @@ import {
     FIRST_LIGHT_BOUNDS,
     FIRST_LIGHT_GATE,
     FIRST_LIGHT_ZONES,
+    GLITCHES,
     SPAWN,
+    glitchAt,
     placeAt,
     zoneAt,
     zoneOpen,
@@ -22,7 +24,8 @@ import { floorRing } from "../floor/models"
 import { useValley, type ValleyTarget } from "./ValleyContext"
 import { BRIGHT_LOOK } from "./bright"
 import { VALLEY_FOG } from "./fog"
-import { TREE_CHUNK, callout, ground, landmarks, tangle, towerSpire, treeChunks } from "./models"
+import { TREE_CHUNK, callout, ground, landmarks, towerSpire, treeChunks } from "./models"
+import { Glitches, Tangle } from "./Creatures"
 
 // Floor 1, First Light: the greybox valley (docs/design/floors/01-first-light.md).
 // Static ground, trees and landmarks are built once (models.ts); this file adds
@@ -31,6 +34,7 @@ import { TREE_CHUNK, callout, ground, landmarks, tangle, towerSpire, treeChunks 
 /** How close you must stand to something to press E. */
 export const TALK_RANGE = 4.5
 const PAD_RANGE = 2.4
+const GLITCH_RANGE = 3
 /** After this long, or this far from where you woke, Bright calls out. */
 const CALL_AFTER_S = 25
 const CALL_AFTER_M = 14
@@ -48,6 +52,7 @@ export default function Valley() {
             ))}
             <Bright />
             <Gate />
+            <Glitches />
             <Tracker />
         </group>
     )
@@ -171,20 +176,14 @@ function Bright() {
 /** The gate, choked by the Tangle until it's undone. A collider plugs the gap while it holds. */
 function Gate() {
     const { progress } = useValley()
-    const g = useRef<Group>(null)
     const [x, z] = FIRST_LIGHT_GATE
-    useFrame(({ clock }) => {
-        if (g.current) g.current.rotation.y = Math.sin(clock.elapsedTime * 0.4) * 0.06
-    })
     if (progress.gateOpen) return null
     return (
         <>
             <RigidBody type="fixed" colliders={false}>
                 <CuboidCollider position={[x, 5, z]} args={[4.5, 5, 1.2]} />
             </RigidBody>
-            <group ref={g} position={[x, 0, z]}>
-                <Model model={tangle()} />
-            </group>
+            <Tangle />
         </>
     )
 }
@@ -194,10 +193,10 @@ const near = (p: { x: number; z: number }, [x, z]: [number, number], r: number) 
 /** Each frame: where the Climber is, what E would do, and the story beats that depend on position. */
 function Tracker() {
     const { playerPosRef } = useFloor()
-    const { progress, dispatch, setPlace, setNearby } = useValley()
+    const { progress, dispatch, setPlace, setNearby, beatenGlitches } = useValley()
     const woke = useRef<number | null>(null)
     const lastZone = useRef<string | null>(null)
-    useFrame(() => {
+    useFrame(({ clock }) => {
         const p = playerPosRef.current
         if (!p) return
         setPlace(placeAt(p.x, p.z))
@@ -217,6 +216,12 @@ function Tracker() {
         if (near(p, BRIGHT_CAMP, TALK_RANGE)) target = { kind: "bright" }
         else if (zone && near(p, zone.pad, PAD_RANGE)) target = { kind: "pad", id: zone.id }
         else if (!progress.gateOpen && near(p, [FIRST_LIGHT_GATE[0], FIRST_LIGHT_GATE[1] + 2], 5)) target = { kind: "gate" }
+        if (!target && progress.metBright)
+            for (const g of GLITCHES) {
+                if (beatenGlitches.includes(g.id)) continue
+                const at = glitchAt(g, clock.elapsedTime)
+                if (near(p, [at.x, at.z], GLITCH_RANGE)) target = { kind: "glitch", id: g.id }
+            }
         setNearby(target)
     })
     return null

@@ -1,4 +1,4 @@
-import { DEFAULT_LOOK, FIRST_LIGHT_ZONES, type Look, type ValleyProgress } from "@mcc/shared"
+import { DEFAULT_LOOK, FIRST_LIGHT_ZONES, type GlitchDef, type Look, type ValleyProgress } from "@mcc/shared"
 
 // Bright: Floor 1's keeper and the Climber's guide (ADR-0015). A real person
 // who agreed to appear; these lines are written for the game and are not his
@@ -48,9 +48,15 @@ export function brightAgain(p: ValleyProgress): Line[] {
     if (done === 0 && p.visited.length === 0)
         return [B("Start anywhere a pad glows. The Lantern Road's a good first stop: follow the path west from here.")]
     if (done === 0)
-        return [B("Found a few places already? Good. The pads are still being set up, so give them a little while. Explore meanwhile: there's plenty to see.")]
+        return [B("Found a few places already? Good. The Lantern Road's the one to start with: the Forking Woods and the Mill build on what you learn there.")]
     if (done < FIRST_LIGHT_ZONES.length) return [B(`${done} of ${FIRST_LIGHT_ZONES.length} places in order. I can hear the Tangle creaking from here. Keep going.`)]
     return [B("That's all nine. The Tangle's never been this weak. Meet me at the gate.")]
+}
+
+/** Bright, when you try a Glitch you can't beat yet. */
+export function glitchNotYet(g: GlitchDef): Line[] {
+    const place = FIRST_LIGHT_ZONES.find((z) => z.id === g.weakness)!.name
+    return [B(`Whoa, careful: that's a ${g.name}. ${g.flavor}`), B(`You'll know how to beat it once ${place} is in order. Come back then.`)]
 }
 
 export const GATE_NOT_YET: Line[] = [

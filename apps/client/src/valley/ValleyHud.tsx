@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react"
-import { FIRST_LIGHT_ZONES, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
+import { CARDBOT_ZONES, FIRST_LIGHT_ZONES, GLITCHES, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
+import GlitchFight from "../cardbot/GlitchFight"
+import ZoneTrial from "../cardbot/ZoneTrial"
 import { isTyping } from "../chat/typing"
 import { useValley, type ValleyTarget } from "./ValleyContext"
-import { BRIGHT_CALL, FIRST_MEETING, GATE_NOT_YET, brightAgain } from "./bright"
+import { BRIGHT_CALL, FIRST_MEETING, GATE_NOT_YET, brightAgain, glitchNotYet } from "./bright"
 
 // First Light's HUD: where you are and what to do next, Bright's dialogue,
 // the pad cards (name, idea, time, XP, open or locked) and Bright's notes.
@@ -21,12 +23,13 @@ function objective(p: ValleyProgress, place: string): string | null {
 function prompt(t: ValleyTarget, metBright: boolean): string {
     if (t.kind === "bright") return metBright ? "talk to Bright" : "talk to the stranger"
     if (t.kind === "gate") return "look at the gate"
+    if (t.kind === "glitch") return `fight the ${GLITCHES.find((g) => g.id === t.id)!.name}`
     return `look at ${FIRST_LIGHT_ZONES.find((z) => z.id === t.id)!.name}`
 }
 
 export default function ValleyHud() {
     const v = useValley()
-    const { progress, place, nearby, dialogue, card } = v
+    const { progress, place, nearby, dialogue, card, trial, fight } = v
     const [step, setStep] = useState(0)
     const [journal, setJournal] = useState(false)
     const [call, setCall] = useState(false)
@@ -59,21 +62,30 @@ export default function ValleyHud() {
     }
 
     // E talks, looks, advances; Esc closes; J toggles Bright's notes.
-    const latest = useRef({ advance, nearby, dialogue, card, start })
+    const latest = useRef({ advance, nearby, dialogue, card, start, trial, fight })
     useEffect(() => {
-        latest.current = { advance, nearby, dialogue, card, start }
+        latest.current = { advance, nearby, dialogue, card, start, trial, fight }
     })
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (isTyping() || e.repeat) return
             const s = latest.current
+            if (s.trial || s.fight) return // the challenge has the keyboard
             if (e.code === "KeyE") {
                 if (s.dialogue) return s.advance()
-                if (s.card) return v.closeCard()
+                if (s.card) {
+                    if (s.card.kind === "pad" && playable(v.progress, s.card.id)) return v.openTrial(s.card.id)
+                    return v.closeCard()
+                }
                 const t = s.nearby
                 if (!t) return
                 if (t.kind === "bright") s.start(v.progress.metBright ? brightAgain(v.progress) : FIRST_MEETING, !v.progress.metBright)
                 else if (t.kind === "gate") s.start(GATE_NOT_YET)
+                else if (t.kind === "glitch") {
+                    const g = GLITCHES.find((x) => x.id === t.id)!
+                    if (g.levels.length && v.progress.cleared.includes(g.weakness)) v.openFight(g.id)
+                    else s.start(glitchNotYet(g))
+                }
                 else v.openCard(t)
             } else if (e.code === "Escape") {
                 if (s.dialogue) v.endDialogue()
@@ -126,9 +138,15 @@ export default function ValleyHud() {
             )}
 
             {journal && <Journal progress={progress} onClose={() => setJournal(false)} />}
+
+            {trial && <ZoneTrial zone={trial} onClose={v.closeTrial} />}
+            {fight && <GlitchFight id={fight} />}
         </>
     )
 }
+
+/** A place you can play now: its challenge exists and it's open (or already done, for a replay). */
+const playable = (p: ValleyProgress, id: ZoneDef["id"]) => CARDBOT_ZONES.includes(id) && (zoneOpen(p, id) || p.cleared.includes(id))
 
 function Speech({ speaker, text, more = false }: { speaker: string; text: string; more?: boolean }) {
     return (
@@ -145,13 +163,16 @@ function PadCard({ zone, progress, compact = false }: { zone: ZoneDef; progress:
     const cleared = progress.cleared.includes(zone.id)
     const open = zoneOpen(progress, zone.id)
     const missing = zone.needs.filter((n) => !progress.cleared.includes(n)).map((n) => FIRST_LIGHT_ZONES.find((z) => z.id === n)!.name)
+    const ready = CARDBOT_ZONES.includes(zone.id)
     const status = cleared
-        ? "In order ✓"
+        ? ready ? "In order ✓ · E to play again" : "In order ✓"
         : !progress.metBright
           ? "Locked · talk to the stranger at the camp first"
           : !open
             ? `Locked · put ${missing.join(" and ")} in order first`
-            : "Coming soon · this place's challenge arrives in the next build"
+            : ready
+              ? compact ? "Open · E to look" : "Open · press E to begin"
+              : "Coming soon · this place's challenge arrives in a later build"
     return (
         <div
             className={`${compact ? "pointer-events-none absolute bottom-40 left-1/2 -translate-x-1/2" : ""} w-72 rounded-xl bg-slate-900/95 p-4 text-slate-100 shadow-xl ring-1 ring-white/10`}
@@ -165,7 +186,9 @@ function PadCard({ zone, progress, compact = false }: { zone: ZoneDef; progress:
             </div>
             {!compact && <p className="mt-3 text-sm text-slate-300">{zone.blurb}</p>}
             <div className={`mt-3 text-xs ${cleared ? "text-amber-300" : open ? "text-teal-300" : "text-slate-400"}`}>{status}</div>
-            {!compact && <div className="mt-3 text-right font-mono text-[10px] text-white/40">E or Esc to close</div>}
+            {!compact && (
+                <div className="mt-3 text-right font-mono text-[10px] text-white/40">{playable(progress, zone.id) ? "E to begin · Esc to close" : "E or Esc to close"}</div>
+            )}
         </div>
     )
 }

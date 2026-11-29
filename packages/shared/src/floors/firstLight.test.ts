@@ -84,6 +84,8 @@ describe('valley progress', () => {
     s = valleyReducer(s, { type: 'metBright' })
     expect(s.heardBright).toBe(true)
     expect(valleyReducer(s, { type: 'metBright' })).toBe(s)
+    s = valleyReducer(s, { type: 'solve', level: 'lantern-1' })
+    expect(valleyReducer(s, { type: 'solve', level: 'lantern-1' }).solved).toEqual(['lantern-1'])
   })
 
   it('parses saved progress leniently', () => {
@@ -93,5 +95,24 @@ describe('valley progress', () => {
       metBright: true,
       visited: ['log-jam'],
     })
+  })
+})
+
+describe('Glitches', () => {
+  it('roam inside the valley, outside the Clearing, and fight with real card-bot levels', async () => {
+    const { GLITCHES, glitchAt } = await import('./glitches.ts')
+    const { levelById } = await import('../cardbot/levels.ts')
+    for (const g of GLITCHES) {
+      for (const p of g.patrol) {
+        expect(inside(p), g.id).toBe(true)
+        expect(inClearing(...p)).toBe(false)
+      }
+      expect(FIRST_LIGHT_ZONES.some((z) => z.id === g.weakness)).toBe(true)
+      for (const id of g.levels) expect(levelById(id)?.zone, `${g.id}: ${id}`).toBe(g.weakness)
+      const a = glitchAt(g, 0)
+      expect([a.x, a.z]).toEqual(g.patrol[0])
+      const half = glitchAt(g, g.period / 2)
+      expect(half.x).toBeCloseTo(g.patrol[1][0])
+    }
   })
 })
