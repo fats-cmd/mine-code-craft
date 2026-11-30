@@ -29,6 +29,7 @@ export function ValleyProvider({ children }: { children: ReactNode }) {
     const [trial, setTrial] = useState<ZoneId | null>(null)
     const [fight, setFight] = useState<string | null>(null)
     const [beatenGlitches, setBeaten] = useState<string[]>([])
+    const [tangle, setTangle] = useState(false)
 
     useEffect(() => {
         try {
@@ -40,10 +41,10 @@ export function ValleyProvider({ children }: { children: ReactNode }) {
 
     // Conversations and cards hold the avatar still and free the mouse.
     useEffect(() => {
-        const open = dialogue !== null || card !== null || trial !== null || fight !== null
+        const open = dialogue !== null || card !== null || trial !== null || fight !== null || tangle
         inputBlockedRef.current = open
         if (open && document.pointerLockElement) document.exitPointerLock()
-    }, [dialogue, card, trial, fight, inputBlockedRef])
+    }, [dialogue, card, trial, fight, tangle, inputBlockedRef])
 
     const setPlace = useCallback((p: string) => setPlaceState((prev) => (prev === p ? prev : p)), [])
     const setNearby = useCallback((t: ValleyTarget | null) => setNearbyState((prev) => (sameTarget(prev, t) ? prev : t)), [])
@@ -67,9 +68,15 @@ export function ValleyProvider({ children }: { children: ReactNode }) {
         setFight(null)
     }, [])
 
+    const openTangle = useCallback(() => setTangle(true), [])
+    const closeTangle = useCallback((won: boolean) => {
+        if (won) dispatch({ type: "openGate" })
+        setTangle(false)
+    }, [])
+
     const value = useMemo<ValleyState>(
-        () => ({ progress, dispatch, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches }),
-        [progress, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches],
+        () => ({ progress, dispatch, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle }),
+        [progress, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle],
     )
     return <ValleyContext.Provider value={value}>{children}</ValleyContext.Provider>
 }

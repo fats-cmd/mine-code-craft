@@ -250,8 +250,31 @@ export const GLITCH_LEVELS: readonly CardBotLevel[] = [
   },
 ]
 
+/**
+ * The Tangle's road knot (the Gate, Floor 1 doc §5): the roads twist every
+ * time you look, so only a bot that reads the road for itself gets through.
+ * Combines the Lantern Road (steps), the Forking Woods (if) and the Mill (until).
+ */
+export const TANGLE_LEVELS: readonly CardBotLevel[] = [
+  {
+    id: 'tangle-road-2',
+    zone: 'forking-woods',
+    title: 'The twisting road',
+    brief:
+      "The Tangle twists this road every time we look away. Lay out cards for any road, not just this one: keep going until you're home. At most eight cards.",
+    goal: 'home',
+    layout: { rows: ['#########', '######H##', '###====##', '###=#####', '###=#####', '#===#####', '#########'], start: { x: 1, y: 5, dir: 'E' } },
+    ops: [...MOVES, 'repeat', 'until', 'if'],
+    conds: ['clear-ahead', 'tree-ahead', 'at-home'],
+    maxCards: 8,
+    hint: "Repeat until home. Inside: if the road ahead is clear, step. Otherwise turn left, and if there's a tree there too, turn right twice.",
+    lesson: 'A loop with decisions inside can handle a road it has never seen. That is how real programs cope with the unknown.',
+  },
+]
+
 export const levelsFor = (zone: ZoneId) => CARDBOT_LEVELS.filter((l) => l.zone === zone)
-export const levelById = (id: string) => CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id)
+export const levelById = (id: string) =>
+  CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id)
 /** The places whose challenge is the card bot. */
 export const CARDBOT_ZONES: readonly ZoneId[] = [...new Set(CARDBOT_LEVELS.map((l) => l.zone))]
 

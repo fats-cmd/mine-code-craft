@@ -3,7 +3,7 @@
 // bot: introduce, develop, twist, combine.
 
 import type { ZoneId } from '../floors/firstLight.ts'
-import { CARDBOT_LEVELS, GLITCH_LEVELS, type CardBotLevel } from '../cardbot/levels.ts'
+import { CARDBOT_LEVELS, GLITCH_LEVELS, TANGLE_LEVELS, type CardBotLevel } from '../cardbot/levels.ts'
 import type { Island, PuzzleLevel } from './puzzles.ts'
 
 const LIBRARY_BIG = Array.from({ length: 31 }, (_, i) => 2 + i * 3 + (i % 3))
@@ -212,13 +212,122 @@ export const GLITCH_PUZZLES: readonly PuzzleLevel[] = [
   },
 ]
 
-export const puzzleById = (id: string) => PUZZLE_LEVELS.find((l) => l.id === id) ?? GLITCH_PUZZLES.find((l) => l.id === id)
+/** The knotted roads at the gate: seven crossroads. The quickest way takes the most turns. */
+const KNOTTED_ROADS: Island[] = [
+  { id: 'A', x: 8, y: 80 },
+  { id: 'B', x: 22, y: 45 },
+  { id: 'C', x: 40, y: 75 },
+  { id: 'D', x: 50, y: 40 },
+  { id: 'E', x: 68, y: 72 },
+  { id: 'F', x: 78, y: 38 },
+  { id: 'G', x: 92, y: 12 },
+]
+const KNOTS: [string, string, number][] = [
+  ['A', 'B', 2], ['A', 'C', 5], ['B', 'C', 2], ['B', 'D', 6], ['C', 'D', 2], ['C', 'E', 7],
+  ['D', 'E', 1], ['D', 'F', 5], ['E', 'F', 3], ['E', 'G', 8], ['F', 'G', 2],
+]
+/** The record shelf: the gate's number (13) is on one of them. */
+const RECORDS = [2, 5, 9, 13, 18, 22, 27, 31, 36, 40, 44, 49, 53, 58, 62]
+
+/** The Tangle's knots at the gate (Floor 1 doc §5): every idea in the valley, together. */
+export const TANGLE_PUZZLES: readonly PuzzleLevel[] = [
+  // the road knot
+  {
+    id: 'tangle-road-1', zone: 'ferry-stones', kind: 'islands', title: 'Map the knot',
+    brief: "The Tangle has knotted the roads to the gate. You're at crossroads A; the gate is at G. Find the quickest way through, and the bot can follow it.",
+    islands: KNOTTED_ROADS, bridges: KNOTS, start: 'A', mode: 'quickest', goal: 'G',
+    hint: 'The short-looking routes have slow roads on them. Add the minutes up, and try the long way round.',
+    lesson: 'Mapped. The quickest route took the most turns: shortest path is about cost, not hops.',
+  },
+  // the record knot
+  {
+    id: 'tangle-record-1', zone: 'log-jam', kind: 'logs', title: 'Sort the records',
+    brief: "It has jumbled the valley's records. Put them in order, smallest first, before it jumbles them again: three swaps.",
+    logs: [4, 1, 5, 2, 3], rule: 'any', maxSwaps: 3,
+    hint: 'Smallest one first, straight to where it belongs. Then the next.',
+    lesson: 'Sorted. And now they can be searched quickly.',
+  },
+  {
+    id: 'tangle-record-2', zone: 'lost-library', kind: 'shelves', title: "Find the gate's record",
+    brief: "Now the records are sorted on the shelf. The gate's record is number 13: find it in three looks, before the Tangle notices.",
+    books: RECORDS, sorted: true, target: 13, maxLooks: 3,
+    hint: 'Open the middle shelf first, then the middle of what is left.',
+    lesson: 'Found it in a few looks, because the shelf was sorted.',
+  },
+  {
+    id: 'tangle-record-3', zone: 'switchback-falls', kind: 'bits', title: 'Set the number',
+    brief: "The record says the gate opens on 13. Light it on the gate's lamps.",
+    lamps: 5, showValues: false, mode: 'make', target: 13,
+    hint: 'From the right: 1, 2, 4, 8, 16. Which make 13?',
+    lesson: 'The lamps hold. The record knot is undone.',
+  },
+  // the seal knot
+  {
+    id: 'tangle-seal-1', zone: 'bakery-quay', kind: 'stack', title: 'Break the seals',
+    brief: 'The gate is sealed with a stack of seals, put on in the order they arrive. The lock wants them off brass, silver, copper, iron. You can only take the top seal.',
+    incoming: ['iron', 'brass', 'copper', 'silver'], wanted: ['brass', 'silver', 'copper', 'iron'], seals: true,
+    hint: 'Stack each seal as it comes. Take one off the moment it is the one the lock wants.',
+    lesson: 'Last on, first off. The seals are broken.',
+  },
+  {
+    id: 'tangle-seal-2', zone: 'bakery-quay', kind: 'queue', title: 'Let them through',
+    brief: 'Valley folk queue at the gate as the last seal cracks. It only lets three through before the Tangle snaps it shut: who gets through?',
+    events: [
+      { arrive: 'Miller' }, { arrive: 'Baker' }, { depart: true }, { arrive: 'Ferryman' },
+      { arrive: 'Librarian' }, { depart: true }, { arrive: 'Lamplighter' }, { depart: true },
+    ],
+    people: true,
+    hint: 'First come, first through. Nobody jumps the queue.',
+    lesson: 'First in, first out, and the gate is clear.',
+  },
+]
+
+/** One of the Tangle's three knots: a short run of levels, each an idea from the valley. */
+export interface TangleKnot {
+  id: 'road' | 'record' | 'seal'
+  name: string
+  /** What the Tangle has done, in a sentence. */
+  blurb: string
+  /** Bright, as the knot begins. */
+  bright: string
+  levels: string[]
+}
+
+export const TANGLE_KNOTS: readonly TangleKnot[] = [
+  {
+    id: 'road', name: 'The road knot',
+    blurb: 'It has twisted the roads into a maze.',
+    bright: "It's knotted the roads. Map them like the Ferry Stones, then send the bot through like we did on the Lantern Road.",
+    levels: ['tangle-road-1', 'tangle-road-2'],
+  },
+  {
+    id: 'record', name: 'The record knot',
+    blurb: "It has jumbled the valley's records.",
+    bright: "The records! Sort them like the Log Jam, find the gate's one like the Lost Library, and light it up like the Falls.",
+    levels: ['tangle-record-1', 'tangle-record-2', 'tangle-record-3'],
+  },
+  {
+    id: 'seal', name: 'The seal knot',
+    blurb: 'It has sealed the gate shut.',
+    bright: "Last one: the seals. Top one off first, like the Bakery's plates. Then let everyone through, fair as the Quay.",
+    levels: ['tangle-seal-1', 'tangle-seal-2'],
+  },
+]
+
+/** The Integrity you bring to the gate. A Counter costs one; at none, the current knot starts over. */
+export const TANGLE_INTEGRITY = 5
+
+/** A knot, once undone, stays undone: it is kept with the solved levels. */
+export const knotKey = (id: TangleKnot['id']) => `knot:${id}`
+
+export const puzzleById = (id: string) =>
+  PUZZLE_LEVELS.find((l) => l.id === id) ?? GLITCH_PUZZLES.find((l) => l.id === id) ?? TANGLE_PUZZLES.find((l) => l.id === id)
 
 /** Any valley level, card bot or puzzle. */
 export type ValleyLevel = { type: 'cardbot'; level: CardBotLevel } | { type: 'puzzle'; level: PuzzleLevel }
 
 export function valleyLevel(id: string): ValleyLevel | undefined {
-  const c = CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id)
+  const c = CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id)
   if (c) return { type: 'cardbot', level: c }
   const p = puzzleById(id)
   return p ? { type: 'puzzle', level: p } : undefined

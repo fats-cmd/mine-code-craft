@@ -71,12 +71,16 @@ export interface StackLevel extends Base {
   kind: 'stack'
   incoming: string[]
   wanted: string[]
+  /** Seals on a gate rather than plates at the bakery (only the wording changes). */
+  seals?: boolean
 }
 
 /** The quay: boats arrive and leave. Say the order they leave in. */
 export interface QueueLevel extends Base {
   kind: 'queue'
   events: ({ arrive: string } | { depart: true })[]
+  /** People queuing at a gate rather than boats at the quay (only the wording changes). */
+  people?: boolean
 }
 
 export interface Island {

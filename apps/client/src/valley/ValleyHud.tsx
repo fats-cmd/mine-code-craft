@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import { FIRST_LIGHT_ZONES, GLITCHES, PLAYABLE_ZONES, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
+import { FIRST_LIGHT_ZONES, GLITCHES, PLAYABLE_ZONES, TANGLE_KNOTS, knotKey, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
 import GlitchFight from "../cardbot/GlitchFight"
+import TangleFight from "../cardbot/TangleFight"
 import ZoneTrial from "../cardbot/ZoneTrial"
 import { isTyping } from "../chat/typing"
 import { useValley, type ValleyTarget } from "./ValleyContext"
-import { BRIGHT_CALL, FIRST_MEETING, GATE_NOT_YET, brightAgain, glitchNotYet } from "./bright"
+import { BRIGHT_CALL, FIRST_MEETING, GATE_AGAIN, GATE_NOT_YET, GATE_READY, brightAgain, glitchNotYet, type Line } from "./bright"
 
 // First Light's HUD: where you are and what to do next, Bright's dialogue,
 // the pad cards (name, idea, time, XP, open or locked) and Bright's notes.
@@ -17,23 +18,28 @@ function objective(p: ValleyProgress, place: string): string | null {
     if (p.gateOpen) return place === "The Clearing" ? "The Clearing: everyone on Floor 1 meets here" : "Go through the gate"
     const n = FIRST_LIGHT_ZONES.length
     if (p.cleared.length < n) return `Put the valley in order · ${p.cleared.length}/${n} places`
-    return "Meet Bright at the gate"
+    const undone = TANGLE_KNOTS.filter((k) => p.solved.includes(knotKey(k.id))).length
+    if (undone) return `Untangle the Tangle with Bright · ${undone}/${TANGLE_KNOTS.length} knots`
+    return place === "The Gate" ? "Face the Tangle with Bright" : "Meet Bright at the gate"
 }
+
+const valleyInOrder = (p: ValleyProgress) => p.cleared.length >= FIRST_LIGHT_ZONES.length
 
 function prompt(t: ValleyTarget, metBright: boolean): string {
     if (t.kind === "bright") return metBright ? "talk to Bright" : "talk to the stranger"
-    if (t.kind === "gate") return "look at the gate"
+    if (t.kind === "gate") return "face the Tangle"
     if (t.kind === "glitch") return `fight the ${GLITCHES.find((g) => g.id === t.id)!.name}`
     return `look at ${FIRST_LIGHT_ZONES.find((z) => z.id === t.id)!.name}`
 }
 
 export default function ValleyHud() {
     const v = useValley()
-    const { progress, place, nearby, dialogue, card, trial, fight } = v
+    const { progress, place, nearby, dialogue, card, trial, fight, tangle } = v
     const [step, setStep] = useState(0)
     const [journal, setJournal] = useState(false)
     const [call, setCall] = useState(false)
-    const firstMeeting = useRef(false)
+    // what happens when the conversation on screen ends
+    const after = useRef<(() => void) | null>(null)
 
     // Bright's call, once, when it first happens.
     const called = useRef(progress.heardBright)
@@ -48,8 +54,8 @@ export default function ValleyHud() {
         }
     }, [progress.heardBright])
 
-    const start = (lines: typeof FIRST_MEETING, isFirst = false) => {
-        firstMeeting.current = isFirst
+    const start = (lines: Line[], then: (() => void) | null = null) => {
+        after.current = then
         setStep(0)
         v.say(lines)
     }
@@ -57,20 +63,21 @@ export default function ValleyHud() {
         if (!dialogue) return
         if (step + 1 < dialogue.length) return setStep(step + 1)
         v.endDialogue()
-        if (firstMeeting.current) v.dispatch({ type: "metBright" })
-        firstMeeting.current = false
+        const then = after.current
+        after.current = null
+        then?.()
     }
 
     // E talks, looks, advances; Esc closes; J toggles Bright's notes.
-    const latest = useRef({ advance, nearby, dialogue, card, start, trial, fight })
+    const latest = useRef({ advance, nearby, dialogue, card, start, trial, fight, tangle })
     useEffect(() => {
-        latest.current = { advance, nearby, dialogue, card, start, trial, fight }
+        latest.current = { advance, nearby, dialogue, card, start, trial, fight, tangle }
     })
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (isTyping() || e.repeat) return
             const s = latest.current
-            if (s.trial || s.fight) return // the challenge has the keyboard
+            if (s.trial || s.fight || s.tangle) return // the challenge has the keyboard
             if (e.code === "KeyE") {
                 if (s.dialogue) return s.advance()
                 if (s.card) {
@@ -79,8 +86,16 @@ export default function ValleyHud() {
                 }
                 const t = s.nearby
                 if (!t) return
-                if (t.kind === "bright") s.start(v.progress.metBright ? brightAgain(v.progress) : FIRST_MEETING, !v.progress.metBright)
-                else if (t.kind === "gate") s.start(GATE_NOT_YET)
+                if (t.kind === "bright") {
+                    if (v.progress.metBright) s.start(brightAgain(v.progress))
+                    else s.start(FIRST_MEETING, () => v.dispatch({ type: "metBright" }))
+                } else if (t.kind === "gate") {
+                    if (!valleyInOrder(v.progress)) s.start(GATE_NOT_YET)
+                    else {
+                        const begun = TANGLE_KNOTS.some((k) => v.progress.solved.includes(knotKey(k.id)))
+                        s.start(begun ? GATE_AGAIN : GATE_READY, v.openTangle)
+                    }
+                }
                 else if (t.kind === "glitch") {
                     const g = GLITCHES.find((x) => x.id === t.id)!
                     if (g.levels.length && v.progress.cleared.includes(g.weakness)) v.openFight(g.id)
@@ -141,6 +156,7 @@ export default function ValleyHud() {
 
             {trial && <ZoneTrial zone={trial} onClose={v.closeTrial} />}
             {fight && <GlitchFight id={fight} />}
+            {tangle && <TangleFight />}
         </>
     )
 }

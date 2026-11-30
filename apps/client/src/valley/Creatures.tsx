@@ -180,17 +180,36 @@ export function Jumbleback() {
 
 /**
  * The Tangle at the gate: a watching eye in a knot of tendrils. Every place
- * put in order tears one tendril away, so you can see it weakening.
+ * put in order tears one tendril away, so you can see it weakening. Beaten,
+ * it unravels: the eye spins shut and the last tendrils sink into the ground.
  */
-export function Tangle() {
+export function Tangle({ unravel = false }: { unravel?: boolean }) {
     const { progress } = useValley()
     const { playerPosRef } = useFloor()
+    const root = useRef<Group>(null)
     const core = useRef<Group>(null)
+    const tendrils = useRef<Group>(null)
+    const since = useRef<number | null>(null)
     const [gx, gz] = FIRST_LIGHT_GATE
     useFrame(({ clock }) => {
         const c = core.current
         const p = playerPosRef.current
-        if (!c) return
+        if (!c || !root.current || !tendrils.current) return
+        if (unravel) {
+            since.current ??= clock.elapsedTime
+            const t = Math.min(1, (clock.elapsedTime - since.current) / UNRAVEL_S)
+            const k = 1 - t * t
+            c.scale.setScalar(Math.max(0.001, k))
+            c.rotation.y += 0.25 * (1 + t * 3)
+            c.position.y = TANGLE_CORE[1] + t * 3
+            tendrils.current.scale.set(1, Math.max(0.001, 1 - t), 1)
+            root.current.visible = t < 1
+            return
+        }
+        since.current = null
+        root.current.visible = true
+        tendrils.current.scale.set(1, 1, 1)
+        c.position.y = TANGLE_CORE[1]
         const s = 1 + Math.sin(clock.elapsedTime * 2) * 0.05
         c.scale.set(s, s, s)
         // the eye follows you when you come near
@@ -199,16 +218,20 @@ export function Tangle() {
             c.rotation.x = -Math.atan2(p.y + 1 - TANGLE_CORE[1], Math.hypot(p.x - gx, p.z - gz)) * 0.5
         }
     })
-    if (progress.gateOpen) return null
     const left = TENDRIL_ANCHORS.length - Math.min(progress.cleared.length, FIRST_LIGHT_ZONES.length)
     return (
-        <group position={[gx, 0, gz]}>
-            {TENDRIL_ANCHORS.slice(0, Math.max(1, left)).map((to, i) => (
-                <Model key={i} model={tendril(i, TENDRIL_ROOT, to)} />
-            ))}
+        <group ref={root} position={[gx, 0, gz]}>
+            <group ref={tendrils}>
+                {TENDRIL_ANCHORS.slice(0, Math.max(1, left)).map((to, i) => (
+                    <Model key={i} model={tendril(i, TENDRIL_ROOT, to)} />
+                ))}
+            </group>
             <group ref={core} position={TANGLE_CORE}>
                 <Model model={tangleCore()} />
             </group>
         </group>
     )
 }
+
+/** How long the beaten Tangle takes to unravel. */
+const UNRAVEL_S = 2.5

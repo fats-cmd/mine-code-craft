@@ -44,13 +44,21 @@ export const FIRST_MEETING: Line[] = [
 /** What Bright says when you talk to him again. */
 export function brightAgain(p: ValleyProgress): Line[] {
     const done = p.cleared.length
-    if (p.gateOpen) return [B("You did it. Go on up. I'll be along.")]
+    if (p.gateOpen)
+        return [
+            B("We actually did it. Years I've been looking at that thing."),
+            B("Go and see the Clearing: everyone who's made it this far meets there."),
+            B("Before you climb any higher, though, I'll want to see what you've learned. My own Test. I'm still writing it, so enjoy the view for now."),
+        ]
     if (done === 0 && p.visited.length === 0)
         return [B("Start anywhere a pad glows. The Lantern Road's a good first stop: follow the path west from here.")]
     if (done === 0)
         return [B("Found a few places already? Good. The Lantern Road's the one to start with: the Forking Woods and the Mill build on what you learn there.")]
     if (done < FIRST_LIGHT_ZONES.length) return [B(`${done} of ${FIRST_LIGHT_ZONES.length} places in order. I can hear the Tangle creaking from here. Keep going.`)]
-    return [B("That's all nine. The Tangle's never been this weak. Meet me at the gate.")]
+    return [
+        B("All nine! Listen to it creak. It's never been this weak."),
+        B("I'm right here with you. When you're ready, walk up to the Tangle and we'll take it apart, one knot at a time."),
+    ]
 }
 
 /** Bright, when you try a Glitch you can't beat yet. */
@@ -58,6 +66,16 @@ export function glitchNotYet(g: GlitchDef): Line[] {
     const place = FIRST_LIGHT_ZONES.find((z) => z.id === g.weakness)!.name
     return [B(`Whoa, careful: that's a ${g.name}. ${g.flavor}`), B(`You'll know how to beat it once ${place} is in order. Come back then.`)]
 }
+
+/** At the gate with the valley in order, before the fight. */
+export const GATE_READY: Line[] = [
+    B("Here we go. Look at it: three knots holding the gate shut. Roads, records and seals."),
+    B("Every knot is made of something we fixed in the valley. You know all of this already."),
+    B("Get one wrong and it'll hit back. Get knocked down and we start that knot again, never the whole thing. I'll be calling out what I see."),
+]
+
+/** At the gate, coming back after stepping away mid-fight. */
+export const GATE_AGAIN: Line[] = [B("Back for more? Good. It hasn't grown back the knots we undid.")]
 
 export const GATE_NOT_YET: Line[] = [
     B("That's the Tangle. Don't touch it yet: it's still too strong."),

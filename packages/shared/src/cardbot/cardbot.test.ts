@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cardCount, explain, opsUsed, parseProgram, run, succeeded, type Card, type Layout } from './cardbot.ts'
-import { CARDBOT_LEVELS, CARDBOT_ZONES, GLITCH_LEVELS, levelById } from './levels.ts'
+import { CARDBOT_LEVELS, CARDBOT_ZONES, GLITCH_LEVELS, TANGLE_LEVELS, levelById } from './levels.ts'
 import { HIDDEN_LAYOUTS } from './hidden.ts'
 
 const s = (): Card => ({ op: 'step' })
@@ -28,6 +28,9 @@ const SOLUTIONS: Record<string, Card[]> = {
   'glitch-fork-1': [s(), iff('water-ahead', [R()]), s(), s()],
   'glitch-loop-1': [rep(7, [s()])],
   'glitch-loop-2': [{ op: 'until', cond: 'at-home', body: [s()] }],
+  'tangle-road-2': [
+    { op: 'until', cond: 'at-home', body: [{ op: 'if', cond: 'clear-ahead', then: [s()], else: [L(), iff('tree-ahead', [R(), R()])] }] },
+  ],
 }
 
 const layoutsOf = (id: string): Layout[] => [levelById(id)!.layout, ...(HIDDEN_LAYOUTS[id] ?? [])]
@@ -35,11 +38,11 @@ const layoutsOf = (id: string): Layout[] => [levelById(id)!.layout, ...(HIDDEN_L
 describe('card bot levels', () => {
   it('cover the three card-bot places', () => {
     expect([...CARDBOT_ZONES].sort()).toEqual(['forking-woods', 'lantern-road', 'the-mill'])
-    const all = [...CARDBOT_LEVELS, ...GLITCH_LEVELS]
+    const all = [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS]
     expect(new Set(all.map((l) => l.id)).size).toBe(all.length)
   })
 
-  for (const level of [...CARDBOT_LEVELS, ...GLITCH_LEVELS]) {
+  for (const level of [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS]) {
     it(`${level.id}: the reference solution works on every layout, within the rules`, () => {
       const program = SOLUTIONS[level.id]
       expect(program, 'a reference solution').toBeDefined()
@@ -78,6 +81,16 @@ describe('card bot levels', () => {
     expect(cardCount(steps(12))).toBeGreaterThan(levelById('mill-1')!.maxCards!)
     expect(cardCount([rep(4, trip)])).toBeLessThanOrEqual(levelById('mill-2')!.maxCards!)
     expect(cardCount(Array.from({ length: 4 }, () => trip).flat())).toBeGreaterThan(levelById('mill-2')!.maxCards!)
+  })
+})
+
+describe("the Tangle's road", () => {
+  it('a hard-coded walk of the road it shows is too long, and fails the other roads anyway', () => {
+    const level = levelById('tangle-road-2')!
+    const walk = [s(), s(), L(), s(), s(), s(), R(), s(), s(), s(), L(), s()]
+    expect(run(walk, level.layout, 'home').outcome).toEqual({ kind: 'home' })
+    expect(cardCount(walk)).toBeGreaterThan(level.maxCards!)
+    expect(HIDDEN_LAYOUTS['tangle-road-2'].some((l) => run(walk, l, 'home').outcome.kind !== 'home')).toBe(true)
   })
 })
 
