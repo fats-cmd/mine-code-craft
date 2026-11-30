@@ -129,6 +129,8 @@ export interface ValleyProgress {
   visited: ZoneId[]
   /** Zones put in order (their challenges passed). */
   cleared: ZoneId[]
+  /** Challenge levels passed (card-bot level ids), so a zone resumes where you left it. */
+  solved: string[]
   /** The Tangle undone and the gate open. */
   gateOpen: boolean
 }
@@ -138,11 +140,12 @@ export type ValleyAction =
   | { type: 'metBright' }
   | { type: 'visit'; id: ZoneId }
   | { type: 'clear'; id: ZoneId }
+  | { type: 'solve'; level: string }
   | { type: 'openGate' }
   | { type: 'reset' }
 
 export function initialValley(): ValleyProgress {
-  return { heardBright: false, metBright: false, visited: [], cleared: [], gateOpen: false }
+  return { heardBright: false, metBright: false, visited: [], cleared: [], solved: [], gateOpen: false }
 }
 
 const isZone = (id: unknown): id is ZoneId => FIRST_LIGHT_ZONES.some((z) => z.id === id)
@@ -159,6 +162,8 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
       return !isZone(a.id) || s.cleared.includes(a.id)
         ? s
         : { ...s, cleared: [...s.cleared, a.id], visited: s.visited.includes(a.id) ? s.visited : [...s.visited, a.id] }
+    case 'solve':
+      return typeof a.level !== 'string' || s.solved.includes(a.level) ? s : { ...s, solved: [...s.solved, a.level] }
     case 'openGate':
       return { ...s, gateOpen: true }
     case 'reset':
@@ -182,6 +187,7 @@ export function parseValley(raw: unknown): ValleyProgress {
     metBright: r.metBright === true,
     visited: zones(r.visited),
     cleared: zones(r.cleared),
+    solved: Array.isArray(r.solved) ? [...new Set(r.solved.filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : [],
     gateOpen: r.gateOpen === true,
   }
 }

@@ -67,25 +67,6 @@ export const treeChunks = () =>
         return [...chunks.values()]
     })
 
-/** The Tangle: a knot of dark, glowing strands choking the gate. Centred on the gate's foot. */
-export const tangle = () =>
-    once("tangle", () => {
-        const m = new VoxelModel(0.25)
-        for (let i = 0; i < 9; i++) {
-            const a = hash3(i, 1, 0, 31) * Math.PI * 2
-            const b = hash3(i, 2, 0, 32) * Math.PI
-            for (let t = 0; t < 140; t++) {
-                const s = t / 140
-                const x = Math.round(Math.sin(s * 7 + a) * 14 * Math.sin(b + s * 3))
-                const y = Math.round(10 + Math.cos(s * 5 + b) * 9 + s * 8)
-                const z = Math.round(Math.cos(s * 6 + a) * 4)
-                const c = hash3(i, t, 0, 33) < 0.15 ? 0xd94cff : shade(0x3b1d4a, (hash3(i, t, 1, 34) - 0.5) * 0.2)
-                for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) (c === 0xd94cff ? m.glow : m.lit).set(x + dx, y + dy, z, c)
-            }
-        }
-        return m
-    })
-
 /** The Tower beyond the valley: a tall dark spire with glowing bands, seen from everywhere. */
 export const towerSpire = () =>
     once("tower", () => {

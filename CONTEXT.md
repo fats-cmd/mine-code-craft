@@ -78,7 +78,8 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **First Light** | Floor 1 (working name): an open valley that teaches computing concepts with no code ([design](docs/design/floors/01-first-light.md), [ADR-0015](docs/adr/0015-floor-1-first-light-and-bright.md)). |
 | **Bright** | Floor 1's keeper and the Climber's guide: he got stuck at the gate, you free it together, then he gives his own Test. A real person who agreed to appear. |
 | **The Tangle** | The creature of disorder choking Floor 1's gate; beaten by putting the valley in order. |
-| **Glitch** | A small creature broken loose from the Tangle, roaming Floor 1's paths; beaten with a short mini-challenge. |
+| **Glitch** | A small creature broken loose from the Tangle, roaming Floor 1's paths; beaten with a short card-bot puzzle once the place that teaches its weakness is in order. Five kinds: **Skitterstep**, **Forkfang**, **Loopling**, **Flickerwisp**, **Jumbleback**. |
+| **Spark** | One of three tries in a Glitch fight; a miss costs one, and losing all three lets the Glitch get away. |
 | **Card bot** | Floor 1's lantern-bot, programmed with cards (step, turn, if, repeat): the Machine family for beginners. |
 | **The Clearing** | Floor 1's Hall: the lobby and checkpoint beyond the gate. |
 

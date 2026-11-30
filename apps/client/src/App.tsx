@@ -26,6 +26,7 @@ import ValleyHud from "./valley/ValleyHud"
 import ValleyDevControls, { ValleyDevPosition } from "./valley/ValleyDevControls"
 import TrialApp from "./trial/TrialApp"
 import ArtTest from "./artTest/ArtTest"
+import Bestiary from "./bestiary/Bestiary"
 
 export default function App() {
 	// No router yet: /trial is the challenge engine's dev route (ROADMAP M3).
@@ -33,6 +34,8 @@ export default function App() {
 	if (path === "/trial" || path.startsWith("/trial/")) return <TrialApp path={path} />
 	// The art-direction test bench: one character as .glb and as .vox, side by side.
 	if (path === "/art-test") return <ArtTest />
+	// Floor 1's enemies, lined up for design review.
+	if (path === "/bestiary") return <Bestiary />
 	return <Game />
 }
 

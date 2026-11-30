@@ -30,14 +30,14 @@ Why:
 | **Quiz** | Pick one answer | none | the answer key | warm-ups, history | built (M3) |
 | **Fix** | Repair buggy code | the Python/JS runners | hidden cases | early floors, guided | built (M3) |
 | **Code** | Write a function | the Python/JS runners | hidden cases | advanced and optional | built (M3) |
-| **Trace** | Step a machine and fill in its state: columns, registers, tape, stack | a state machine per floor (the Difference Engine, the Store and Mill, a Turing machine) | each state you fill in vs the machine's real run | 1, 2, 3, 5 | next |
+| **Trace** | Step a machine and fill in its state: columns, registers, tape, stack | a state machine per floor (the Difference Engine, the Store and Mill, a Turing machine) | each state you fill in vs the machine's real run | 1 (the Market's boxes, built), 2, 3, 5 | built (Market) |
 | **Order** | Arrange cards or code lines into a working program (Parsons) | the runners, or a card machine | the program's output on hidden cases | 1, 2 (Ada's operation cards), any beginner floor | planned |
 | **Build** | Wire switches, relays and gates until the truth table holds; later adders, memory, an ALU | a logic-circuit simulator: idealised, with step controls | the circuit's outputs on every input | 3 (Boole), 4 (Shannon), the CPU floors | planned |
-| **Machine** | Program a tiny instruction set the floor gives you: "code" without a real language (like Human Resource Machine) | a small virtual machine per floor | the program's outputs on hidden inputs; optional size and step measures | 2 (the Analytical Engine), 5, the assembly floors | planned |
-| **Route** | Move packets through a network with broken or lying nodes | a network simulator | delivery, and the path's cost | the networking floors | planned |
+| **Machine** | Program a tiny instruction set the floor gives you: "code" without a real language (like Human Resource Machine) | a small virtual machine per floor | the program's outputs on hidden inputs; optional size and step measures | **Floor 1's card bot** (built), then the Analytical Engine, the assembly floors | built (card bot) |
+| **Route** | Move packets through a network with broken or lying nodes | a network simulator | delivery, and the path's cost | 1 (the Ferry Stones, built), the networking floors | built (Ferry Stones) |
 | **Investigate** | Search logs, data and machines for the fault or the fraud, and point at the evidence | a case file: records with one hidden truth | the evidence you pick | Hollowcrest (the Ruin), security floors | planned |
 | **Tune** | Set parameters to hit a target: a learning rate, a cache size, a threshold | the floor's model or system | whether the target is met on hidden data | systems and AI floors | planned |
-| **Decode** | Binary, ciphers, compression | a codec per floor | the decoded message | 3, 4 (Bletchley), crypto floors | planned |
+| **Decode** | Binary, ciphers, compression | a codec per floor | the decoded message | 1 (Switchback Falls' lamps, built), 3, 4 (Bletchley), crypto floors | built (bits) |
 
 ## How grading works (every family)
 

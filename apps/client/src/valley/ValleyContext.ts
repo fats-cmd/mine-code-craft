@@ -3,7 +3,7 @@ import type { ValleyAction, ValleyProgress, ZoneId } from "@mcc/shared"
 import type { Line } from "./bright"
 
 /** What E would interact with right now. */
-export type ValleyTarget = { kind: "bright" } | { kind: "pad"; id: ZoneId } | { kind: "gate" }
+export type ValleyTarget = { kind: "bright" } | { kind: "pad"; id: ZoneId } | { kind: "gate" } | { kind: "glitch"; id: string }
 
 export interface ValleyState {
     progress: ValleyProgress
@@ -21,6 +21,16 @@ export interface ValleyState {
     card: ValleyTarget | null
     openCard: (t: ValleyTarget) => void
     closeCard: () => void
+    /** The place whose challenge is open, if any. */
+    trial: ZoneId | null
+    openTrial: (z: ZoneId) => void
+    closeTrial: () => void
+    /** The Glitch you're fighting, if any. */
+    fight: string | null
+    openFight: (id: string) => void
+    /** End the fight; a beaten Glitch is gone until you come back to the valley. */
+    closeFight: (beaten: boolean) => void
+    beatenGlitches: string[]
 }
 
 export const ValleyContext = createContext<ValleyState | null>(null)
@@ -32,4 +42,4 @@ export function useValley(): ValleyState {
 }
 
 export const sameTarget = (a: ValleyTarget | null, b: ValleyTarget | null) =>
-    a === b || (!!a && !!b && a.kind === b.kind && (a.kind !== "pad" || a.id === (b as typeof a).id))
+    a === b || (!!a && !!b && a.kind === b.kind && (!("id" in a) || a.id === (b as typeof a).id))

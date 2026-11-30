@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./harness.py": "./src/challenge/harness.py"
+    "./harness.py": "./src/challenge/harness.py",
+    "./cardbot-hidden": "./src/cardbot/hidden.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

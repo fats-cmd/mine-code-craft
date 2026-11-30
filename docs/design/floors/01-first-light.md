@@ -53,6 +53,20 @@ Each zone teaches one concept in the four-step pattern from the research: introd
 
 **Glitches** roam between zones: small creatures you beat with a 30-second mini-challenge from a zone you've cleared (sort three logs, light a number, fix one card). They're the floor's "defeat some stuff", and they double as practice spaced over time.
 
+### The Glitches (built 2026-11-29)
+
+Each Glitch is made of one kind of disorder, so how it looks hints at how to beat it. You can only fight one once the place that teaches its weakness is in order; before that, Bright warns you off. A fight is one short card-bot puzzle with three **sparks**: each miss lets the Glitch counter and costs a spark. Lose all three and it gets away; solve it and it's zapped. Zapped Glitches return the next time you come to the valley. See them all on the dev page `/bestiary`.
+
+| Glitch | Made of | Looks like | Weakness | Fight |
+|---|---|---|---|---|
+| **Skitterstep** | steps in the wrong order | a cyan beetle with glitching pixels; its six legs never move together | the Lantern Road | order a few cards to get home |
+| **Forkfang** | a decision made wrong | a coiled snake whose neck splits into two heads that always look opposite ways; the lying one has a magenta tell | the Forking Woods | a fork where the bot must check before it turns |
+| **Loopling** | a loop that never ends | a gold ring rolling along, its mouth around its own tail | the Mill | seven steps with two cards, or "repeat until home" on a road that stretches |
+| **Flickerwisp** | bits nobody can read | a pale moth whose four wing-lamps count up in binary, 0 to 15 | Switchback Falls | read the number on its wings, or flash one back |
+| **Jumbleback** | data in no order | a red crab scuttling sideways under a shell of blocks in every height and colour, unsorted | the Log Jam | sort the blocks on its shell in two swaps |
+
+**The Tangle** is a dark knot hanging in the gate with one watching eye that follows you as you come near. It has **nine tendrils, one per place**; every place you put in order tears one away, so you can watch it weaken as you go.
+
 **Integrity** (5) only applies in Glitch fights, at the Gate and in Bright's Test. Inside a zone, retries are free and fast.
 
 ## 4. The card bot
@@ -109,9 +123,30 @@ New:
    - Code: `apps/client/src/valley/`, with layout and progress in `packages/shared/src/floors/firstLight.ts`.
    - The valley is 240 × 235 m. You wake at the south end, and the gate and the Clearing are at the north.
    - Bright's look is a placeholder Climber until his likeness is built. His lines are in `valley/bright.ts`.
-2. **The card bot:** simulator plus tests, then the Lantern Road, the Forking Woods and the Mill.
-3. **Hands-on zones:** Switchback Falls, the Market, the Log Jam, the Lost Library, the Bakery and the Quay, the Ferry Stones.
-4. **Glitches, the Tangle and Bright's Test.**
+2. **The card bot ✅:** simulator plus tests, then the Lantern Road, the Forking Woods and the Mill. Built 2026-11-29.
+   - The simulator is `packages/shared/src/cardbot/` and the levels are in `levels.ts`.
+   - **The places:**
+     - **The Lantern Road** has four levels: first steps, the bend, the wrong card (a Fix), and the long road.
+     - **The Forking Woods** has three: read the sign, water or road, two forks.
+     - **The Mill** has three: three cards, four sacks, however many sacks.
+   - **Hidden layouts** (`hidden.ts`, server only) are the other nights in the woods and the other harvests at the Mill. They make sure a program really decides or loops rather than fitting one picture.
+   - **Grading:** `CardBotRoom` re-runs the cards on them. A miss reveals the layout it failed on and replays it, because that's a test case, not an answer.
+   - **The editor:** click cards to lay them down. New blocks open so their cards go inside, with a "back out" button. Run animates; Step and Reset.
+3. **Hands-on zones ✅:** Switchback Falls, the Market, the Log Jam, the Lost Library, the Bakery and the Quay, the Ferry Stones. Built 2026-11-29.
+   - **Code:** the rules are `packages/shared/src/puzzles/` (`puzzles.ts` holds the rules and `grade()`, `levels.ts` the levels). The toys are in `apps/client/src/puzzles/`.
+   - **Grading:** `PuzzleRoom` re-checks every answer with the same shared rules.
+
+   | Place | Toy | Levels |
+   |---|---|---|
+   | Switchback Falls | sluice-gate lamps | on and off (values shown), twice as much (the doubling rule), read the gate, the high gate (19 with five lamps) |
+   | The Market | labelled boxes and a day's steps | labelled boxes, a day of trades (running totals), swapping stalls (why a swap needs a spare box) |
+   | The Log Jam | logs in the river you click to swap | three logs; fewest swaps (selection sort, at most 3); neighbours only (bubble sort) |
+   | The Lost Library | shelves of books you open one at a time | the messy shelf (linear search), the sorted shelf (15 books in 4 looks), the great shelf (31 in 5): binary search |
+   | The Bakery and the Quay | a plate line, a stack and the orders; a quay's day of boats | the plate stack, serve as you go (both last in, first out), the quay (first in, first out) |
+   | The Ferry Stones | a lake of islands and timed stepping stones | across the lake (a route), every island in 6 crossings, the quickest crossing (where more stops are quicker) |
+
+   Every place in the valley is now playable. The Flickerwisp and the Jumbleback fight with these toys too.
+4. **Glitches, the Tangle and Bright's Test.** Glitches and the Tangle's design ✅ (above). The Tangle fight and Bright's Test are next.
 5. **The Clearing:** the Hall as lobby and checkpoint (today's BaseRoom).
 6. **Art and sound:** Bright's likeness, the valley, the creatures.
 
