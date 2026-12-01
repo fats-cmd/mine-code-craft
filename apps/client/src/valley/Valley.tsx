@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useFrame } from "@react-three/fiber"
 import { CuboidCollider, RigidBody } from "@react-three/rapier"
 import { MeshBasicMaterial, MeshLambertMaterial, type Group } from "three"
 import {
-    BRIGHT_CAMP,
     FIRST_LIGHT_BOUNDS,
     FIRST_LIGHT_GATE,
     FIRST_LIGHT_ZONES,
     GLITCHES,
     SPAWN,
+    brightAt,
     glitchAt,
     placeAt,
     zoneAt,
@@ -153,7 +153,8 @@ function Bright() {
     const { playerPosRef } = useFloor()
     const g = useRef<Group>(null)
     const mark = useRef<Group>(null)
-    const [x, z] = BRIGHT_CAMP
+    // at his camp, then by the gate once the valley is in order
+    const [x, z] = brightAt(progress)
     useFrame(({ clock }) => {
         const p = playerPosRef.current
         if (g.current && p && Math.hypot(p.x - x, p.z - z) < 20) g.current.rotation.y = Math.atan2(p.x - x, p.z - z)
@@ -173,17 +174,24 @@ function Bright() {
     )
 }
 
-/** The gate, choked by the Tangle until it's undone. A collider plugs the gap while it holds. */
+/**
+ * The gate, choked by the Tangle until it's undone. A collider plugs the gap
+ * while it holds; when you beat it, it unravels in front of you and the way opens.
+ */
 function Gate() {
     const { progress } = useValley()
     const [x, z] = FIRST_LIGHT_GATE
-    if (progress.gateOpen) return null
+    // already open when you arrived: nothing left to unravel
+    const [openOnArrival] = useState(progress.gateOpen)
+    if (openOnArrival && progress.gateOpen) return null
     return (
         <>
-            <RigidBody type="fixed" colliders={false}>
-                <CuboidCollider position={[x, 5, z]} args={[4.5, 5, 1.2]} />
-            </RigidBody>
-            <Tangle />
+            {!progress.gateOpen && (
+                <RigidBody type="fixed" colliders={false}>
+                    <CuboidCollider position={[x, 5, z]} args={[4.5, 5, 1.2]} />
+                </RigidBody>
+            )}
+            <Tangle unravel={progress.gateOpen} />
         </>
     )
 }
@@ -213,7 +221,7 @@ function Tracker() {
         lastZone.current = zone?.id ?? null
 
         let target: ValleyTarget | null = null
-        if (near(p, BRIGHT_CAMP, TALK_RANGE)) target = { kind: "bright" }
+        if (near(p, brightAt(progress), TALK_RANGE)) target = { kind: "bright" }
         else if (zone && near(p, zone.pad, PAD_RANGE)) target = { kind: "pad", id: zone.id }
         else if (!progress.gateOpen && near(p, [FIRST_LIGHT_GATE[0], FIRST_LIGHT_GATE[1] + 2], 5)) target = { kind: "gate" }
         if (!target && progress.metBright)

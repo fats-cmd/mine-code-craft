@@ -31,6 +31,11 @@ export interface ValleyState {
     /** End the fight; a beaten Glitch is gone until you come back to the valley. */
     closeFight: (beaten: boolean) => void
     beatenGlitches: string[]
+    /** Whether the fight with the Tangle at the gate is open. */
+    tangle: boolean
+    openTangle: () => void
+    /** End the Tangle fight; won opens the gate. */
+    closeTangle: (won: boolean) => void
 }
 
 export const ValleyContext = createContext<ValleyState | null>(null)

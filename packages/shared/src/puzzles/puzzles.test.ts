@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIRST_LIGHT_ZONES } from '../floors/firstLight.ts'
-import { GLITCH_PUZZLES, PLAYABLE_ZONES, PUZZLE_LEVELS, valleyLevel, valleyLevelsFor } from './levels.ts'
+import { GLITCH_PUZZLES, PLAYABLE_ZONES, PUZZLE_LEVELS, TANGLE_KNOTS, TANGLE_PUZZLES, valleyLevel, valleyLevelsFor } from './levels.ts'
 import { bitsValue, describeStep, fewestSwaps, grade, lampValues, quickest, runBoxes, type PuzzleLevel } from './puzzles.ts'
 
 const T = true
@@ -31,6 +31,12 @@ const ANSWERS: Record<string, unknown> = {
   'glitch-wisp-2': [T, T, F, F],
   'glitch-jumble-1': [[0, 2], [1, 2]],
   'glitch-jumble-2': [[0, 1], [1, 2]],
+  'tangle-road-1': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+  'tangle-record-1': [[0, 1], [1, 3], [2, 4]],
+  'tangle-record-2': [7, 3],
+  'tangle-record-3': [F, T, T, F, T],
+  'tangle-seal-1': ['push', 'push', 'pop', 'push', 'push', 'pop', 'pop', 'pop'],
+  'tangle-seal-2': ['Miller', 'Baker', 'Ferryman'],
 }
 
 describe('the puzzle places', () => {
@@ -39,7 +45,7 @@ describe('the puzzle places', () => {
     for (const z of FIRST_LIGHT_ZONES) expect(valleyLevelsFor(z.id).length, z.id).toBeGreaterThan(0)
   })
 
-  for (const level of [...PUZZLE_LEVELS, ...GLITCH_PUZZLES] as PuzzleLevel[]) {
+  for (const level of [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES] as PuzzleLevel[]) {
     it(`${level.id}: the known answer passes, and nonsense fails`, () => {
       expect(ANSWERS[level.id], 'a reference answer').toBeDefined()
       expect(grade(level, ANSWERS[level.id])).toEqual({ ok: true })
@@ -49,8 +55,30 @@ describe('the puzzle places', () => {
   }
 
   it('ids are unique across every valley level', () => {
-    const ids = [...PUZZLE_LEVELS, ...GLITCH_PUZZLES].map((l) => l.id)
+    const ids = [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES].map((l) => l.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe("the Tangle's knots", () => {
+  it('every stage is a real level, and the knots use every idea in the valley', () => {
+    const levels = TANGLE_KNOTS.flatMap((k) => k.levels)
+    for (const id of levels) expect(valleyLevel(id), id).toBeDefined()
+    expect(new Set(levels).size).toBe(levels.length)
+    const zones = new Set(levels.map((id) => valleyLevel(id)!.level.zone))
+    expect(zones.size).toBe(6)
+  })
+
+  it('the quickest way through the knotted roads is unique, and the long way round', () => {
+    const level = TANGLE_PUZZLES.find((l) => l.id === 'tangle-road-1')!
+    expect(grade(level, ['A', 'B', 'D', 'E', 'F', 'G']).ok).toBe(false)
+    expect(grade(level, ['A', 'C', 'D', 'E', 'F', 'G']).ok).toBe(false)
+  })
+
+  it("the gate's record is the number the lamps need", () => {
+    const find = TANGLE_PUZZLES.find((l) => l.id === 'tangle-record-2')!
+    const lamps = TANGLE_PUZZLES.find((l) => l.id === 'tangle-record-3')!
+    expect(find.kind === 'shelves' && lamps.kind === 'bits' && find.target === lamps.target).toBe(true)
   })
 })
 

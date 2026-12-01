@@ -272,6 +272,10 @@ export function StackPuzzle({ level, check, busy }: Props<StackLevel>) {
     })()
     const wrong = served.some((p, i) => p !== level.wanted[i])
     const finished = served.length === level.wanted.length
+    // the same stack, as plates at the bakery or seals on the gate
+    const w = level.seals
+        ? { line: "seals, as they go on", want: "the lock wants", wrong: "That seal won't break: it isn't the one the lock wants. Start over.", push: "Put on the next seal", pop: "Break the top seal" }
+        : { line: "off the line", want: "customers want", wrong: "That customer got the wrong plate. Start over and try another order.", push: "Stack the next plate", pop: "Serve the top plate" }
     const act = (m: "push" | "pop") => {
         const next = [...moves, m]
         setMoves(next)
@@ -282,7 +286,7 @@ export function StackPuzzle({ level, check, busy }: Props<StackLevel>) {
         <div className="flex flex-col items-center gap-4">
             <div className="grid w-full max-w-3xl grid-cols-3 gap-4 text-center">
                 <div className="rounded-xl bg-white/5 p-3">
-                    <div className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-white/50">off the line</div>
+                    <div className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-white/50">{w.line}</div>
                     <div className="flex flex-col items-center gap-1">{line.map((p, i) => <Plate key={i} name={p} />)}</div>
                 </div>
                 <div className="rounded-xl bg-white/5 p-3">
@@ -294,7 +298,7 @@ export function StackPuzzle({ level, check, busy }: Props<StackLevel>) {
                     </div>
                 </div>
                 <div className="rounded-xl bg-white/5 p-3">
-                    <div className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-white/50">customers want</div>
+                    <div className="mb-2 font-mono text-xs uppercase tracking-[0.2em] text-white/50">{w.want}</div>
                     <div className="flex flex-col items-center gap-1">
                         {level.wanted.map((p, i) => (
                             <div key={i} className={`flex items-center gap-2 ${i < served.length ? (served[i] === p ? "opacity-40" : "") : ""}`}>
@@ -305,13 +309,13 @@ export function StackPuzzle({ level, check, busy }: Props<StackLevel>) {
                     </div>
                 </div>
             </div>
-            {wrong && <div className="text-sm text-rose-300">That customer got the wrong plate. Start over and try another order.</div>}
+            {wrong && <div className="text-sm text-rose-300">{w.wrong}</div>}
             <div className="flex items-center gap-3">
                 <SmallButton onClick={() => act("push")} disabled={busy || wrong || line.length === 0}>
-                    Stack the next plate
+                    {w.push}
                 </SmallButton>
                 <SmallButton onClick={() => act("pop")} disabled={busy || wrong || stack.length === 0 || finished}>
-                    Serve the top plate
+                    {w.pop}
                 </SmallButton>
                 <SmallButton onClick={() => setMoves([])} disabled={busy && !wrong}>
                     Start over
@@ -325,15 +329,26 @@ export function StackPuzzle({ level, check, busy }: Props<StackLevel>) {
 
 export function QueuePuzzle({ level, check, busy }: Props<QueueLevel>) {
     const boats = level.events.flatMap((e) => ("arrive" in e ? [e.arrive] : []))
+    // how many leave: everyone at the quay, but the gate only lets some through
+    const leaving = level.events.filter((e) => !("arrive" in e)).length
+    const [icon, where, joins, leaves] = level.people
+        ? ["🧍", "at the gate", "joins the queue", "the gate lets one through"]
+        : ["⛵", "at the quay today", "arrives and joins the line", "a boat leaves"]
     const [order, setOrder] = useState<string[]>([])
     return (
         <div className="grid gap-6 md:grid-cols-2">
             <ol className="space-y-1.5 rounded-xl bg-sky-950/60 p-4">
-                <li className="mb-1 font-mono text-xs uppercase tracking-[0.2em] text-sky-200/70">at the quay today</li>
+                <li className="mb-1 font-mono text-xs uppercase tracking-[0.2em] text-sky-200/70">{where}</li>
                 {level.events.map((e, i) => (
                     <li key={i} className="flex gap-3 font-mono text-sm">
                         <span className="w-5 text-right text-white/40">{i + 1}.</span>
-                        {"arrive" in e ? <span>⛵ {e.arrive} arrives and joins the line</span> : <span className="text-amber-200">⚓ a boat leaves</span>}
+                        {"arrive" in e ? (
+                            <span>
+                                {icon} {e.arrive} {joins}
+                            </span>
+                        ) : (
+                            <span className="text-amber-200">⚓ {leaves}</span>
+                        )}
                     </li>
                 ))}
             </ol>
@@ -345,7 +360,9 @@ export function QueuePuzzle({ level, check, busy }: Props<QueueLevel>) {
                             {i + 1}. {b}
                         </span>
                     ))}
-                    {order.length === 0 && <span className="text-sm text-white/40">Click the boats below, first to leave first.</span>}
+                    {order.length === 0 && (
+                        <span className="text-sm text-white/40">Click {level.people ? "who gets through" : "the boats below"}, first to leave first.</span>
+                    )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {boats.map((b) => (
@@ -355,7 +372,7 @@ export function QueuePuzzle({ level, check, busy }: Props<QueueLevel>) {
                             onClick={() => setOrder((o) => [...o, b])}
                             className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20 disabled:opacity-30"
                         >
-                            ⛵ {b}
+                            {icon} {b}
                         </button>
                     ))}
                 </div>
@@ -363,7 +380,7 @@ export function QueuePuzzle({ level, check, busy }: Props<QueueLevel>) {
                     <SmallButton onClick={() => setOrder([])} disabled={busy}>
                         Clear
                     </SmallButton>
-                    <CheckButton onClick={() => check(order)} disabled={busy || order.length !== boats.length} />
+                    <CheckButton onClick={() => check(order)} disabled={busy || order.length !== leaving} />
                 </div>
             </div>
         </div>

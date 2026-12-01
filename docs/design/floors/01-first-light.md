@@ -88,6 +88,23 @@ The Tangle's three knots each use ideas from the valley, and Bright fights besid
 
 The Moves and Counters rules apply (GAME_DESIGN): passes land Moves on the Tangle, and fails take Counters. A knockout restarts the current knot, never the whole fight.
 
+**As built (2026-11-30):**
+- **Getting there:** once all nine places are in order, Bright leaves his camp and waits by the gate. Walk up to the Tangle and press E. Bright gives a short rallying talk, then the fight opens.
+- **Integrity:** you have 5. A wrong answer is a Counter (−1 Integrity, and Bright calls out). At 0 you're thrown back and the current knot starts over with full Integrity. Integrity carries from knot to knot.
+- **Knots stay undone:** each knot is saved when you finish it, so stepping away (Esc) mid-fight keeps them. You only redo the knot you were in.
+- **The knots:**
+
+  | Knot | Stages |
+  |---|---|
+  | The road knot | **Map the knot**: the quickest way through seven knotted crossroads (A to G). The quickest route has the most turns. **The twisting road**: a card-bot road in at most 8 cards. The server tries it on other twists of the road, so only a loop with decisions inside it gets through. |
+  | The record knot | **Sort the records** (five, three swaps), then **find the gate's record**, number 13, on a sorted shelf in three looks. Then **set the number**: light 13 on five lamps. The record you find is the number you light. |
+  | The seal knot | **Break the seals**: a stack of four seals that must come off in the lock's order. Then **let them through**: five valley folk queue and the gate lets three through. Who? |
+
+- **When it's beaten:** the Tangle unravels in front of you (the eye spins shut and the tendrils sink), the gate's collider goes, and the way to the Clearing opens.
+- **Bright's lines:** before the fight, when you come back to it, and after the gate opens are in `valley/bright.ts`. After the gate opens he tells you his Test is coming. That Test is the next build step.
+- **Code:** the levels and knots are in `packages/shared/src/puzzles/levels.ts` (`TANGLE_PUZZLES`, `TANGLE_KNOTS`) and `cardbot/levels.ts` (`TANGLE_LEVELS`), with the road's hidden twists in `cardbot/hidden.ts`. The fight is `apps/client/src/cardbot/TangleFight.tsx`. Grading uses the same CardBotRoom and PuzzleRoom as the valley.
+- **Known gap:** progress is kept in the browser, so opening the gate is not checked on the server yet. That comes with accounts and the Clearing (step 5).
+
 ## 6. Bright's Test
 
 Bright's own Lord's Test: a short mixed Trial across the floor's ideas, harder than the zones, with no hints. Pass it and he sends you up to the Clearing, and on to Floor 2. Fail it and you stay in his Service: he points you back to the zones you struggled with, as practice, until you may retake it.
@@ -146,7 +163,7 @@ New:
    | The Ferry Stones | a lake of islands and timed stepping stones | across the lake (a route), every island in 6 crossings, the quickest crossing (where more stops are quicker) |
 
    Every place in the valley is now playable. The Flickerwisp and the Jumbleback fight with these toys too.
-4. **Glitches, the Tangle and Bright's Test.** Glitches and the Tangle's design ✅ (above). The Tangle fight and Bright's Test are next.
+4. **Glitches, the Tangle and Bright's Test.** Glitches, the Tangle's design and the Tangle fight ✅ (section 5, built 2026-11-30). Bright's Test is next.
 5. **The Clearing:** the Hall as lobby and checkpoint (today's BaseRoom).
 6. **Art and sound:** Bright's likeness, the valley, the creatures.
 

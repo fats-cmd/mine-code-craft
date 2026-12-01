@@ -171,6 +171,13 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
   }
 }
 
+/** Where Bright waits once the valley is in order: by the gate, ready to face the Tangle with you. */
+export const BRIGHT_AT_GATE: [number, number] = [7, -152]
+
+/** Where Bright is: at his camp, until all nine places are in order. */
+export const brightAt = (s: ValleyProgress): [number, number] =>
+  s.cleared.length >= FIRST_LIGHT_ZONES.length ? BRIGHT_AT_GATE : BRIGHT_CAMP
+
 /** A zone's pad is open once Bright has sent you out and the zones it builds on are cleared. */
 export function zoneOpen(s: ValleyProgress, id: ZoneId): boolean {
   const zone = FIRST_LIGHT_ZONES.find((z) => z.id === id)

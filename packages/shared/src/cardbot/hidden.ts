@@ -36,4 +36,9 @@ export const HIDDEN_LAYOUTS: Record<string, Layout[]> = {
     { rows: ['#####', '#==H#', '#####'], start: { x: 1, y: 1, dir: 'E' } },
     { rows: ['############', '#=========H#', '############'], start: { x: 1, y: 1, dir: 'E' } },
   ],
+  // the Tangle's road knot: other twists of the road
+  'tangle-road-2': [
+    { rows: ['#########', '#===#####', '###=#####', '###===###', '#####H###', '#########'], start: { x: 1, y: 1, dir: 'E' } },
+    { rows: ['##########', '#=======H#', '##########'], start: { x: 1, y: 1, dir: 'E' } },
+  ],
 }
