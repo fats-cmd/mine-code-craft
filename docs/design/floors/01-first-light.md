@@ -109,6 +109,21 @@ The Moves and Counters rules apply (GAME_DESIGN): passes land Moves on the Tangl
 
 Bright's own Lord's Test: a short mixed Trial across the floor's ideas, harder than the zones, with no hints. Pass it and he sends you up to the Clearing, and on to Floor 2. Fail it and you stay in his Service: he points you back to the zones you struggled with, as practice, until you may retake it.
 
+**As built (2026-12-02):**
+- **Where:** once the gate is open, Bright moves into the Clearing and waits at the foot of the stair. The Test gates the stair (the climb to Floor 2), not the Clearing.
+  - **Why:** the Clearing is Floor 1's Hall, where every Climber still on Floor 1 meets, including those in Bright's Service. That matches the core loop in GAME_DESIGN, where the Hall is open and the Lord's Test is the way up. The text above ("sends you up to the Clearing") is the older wording; the owner can still choose otherwise.
+- **The tasks:** nine, one from every place, in valley order. They are harder than the places (six lamps, two boxes with no spare, a river with no swap to spare, 63 shelves in six looks, any night in the woods, the mill stairs in five cards, a lake where the cheapest first crossing is a trap). There are **no hints**: Bright only steadies you.
+- **Integrity:** you have 5, and a wrong answer costs 1. A card-bot Run that fails counts as an answer, but Step is free for tracing. Finish all nine with Integrity left and you pass.
+- **Failing:** run out and the Test ends. Every place you slipped on goes into **Bright's Service**. The pad, the HUD objective and Bright's notes (J) mark those places. Passing any challenge in a marked place clears it there. When none are left, talk to Bright to retake.
+- **Retakes:** each place has a second task where possible (all but the Forking Woods and the Mill, whose woods and stairs are checked on hidden layouts anyway), and retakes alternate between them.
+- **Stepping out:** stepping out mid-Test (Esc) ends it. If you've slipped anywhere it counts as not passed, so you can't escape a bad run for free.
+- **Passing:** you're free to climb. Floor 2 doesn't exist yet, so for now Bright says the builders are still up there, and the objective reads "Floor 2 is coming".
+- **Code:**
+  - **Shared:** `BRIGHTS_TEST`, `TEST_PUZZLES`, `TEST_INTEGRITY` and `testTasks` are in `puzzles/levels.ts`. `TEST_LEVELS` and `forkWoods` are in `cardbot/levels.ts`, with the eight other nights in `cardbot/hidden.ts`. The `testResult` and `serve` actions, `testReady` and `BRIGHT_IN_CLEARING` are in `floors/firstLight.ts`.
+  - **Client:** `apps/client/src/cardbot/BrightsTest.tsx`.
+  - **Grading:** the same CardBotRoom and PuzzleRoom as the valley.
+- **Known gap:** like the rest of the valley, the result is kept in the browser and not checked on the server. It should move server-side with accounts and the Clearing (step 5).
+
 ## 7. The Clearing (Floor 1's Hall)
 
 Beyond the gate: a lantern-lit clearing at the foot of the Tower's next stair. **The lobby and checkpoint:** you see and meet every Climber whose current floor is 1, chat, and later duel and take on Hall quests. Bright is here as a mentor. Returning players spawn here.
@@ -163,7 +178,7 @@ New:
    | The Ferry Stones | a lake of islands and timed stepping stones | across the lake (a route), every island in 6 crossings, the quickest crossing (where more stops are quicker) |
 
    Every place in the valley is now playable. The Flickerwisp and the Jumbleback fight with these toys too.
-4. **Glitches, the Tangle and Bright's Test.** Glitches, the Tangle's design and the Tangle fight ✅ (section 5, built 2026-11-30). Bright's Test is next.
+4. **Glitches, the Tangle and Bright's Test ✅.** Glitches, the Tangle's design and the Tangle fight (section 5, built 2026-11-30); Bright's Test and Service (section 6, built 2026-12-02).
 5. **The Clearing:** the Hall as lobby and checkpoint (today's BaseRoom).
 6. **Art and sound:** Bright's likeness, the valley, the creatures.
 

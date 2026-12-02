@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   BRIGHT_CAMP,
+  BRIGHT_IN_CLEARING,
+  brightAt,
+  testReady,
   FIRST_LIGHT_BOUNDS,
   FIRST_LIGHT_GATE,
   FIRST_LIGHT_ZONES,
@@ -88,12 +91,43 @@ describe('valley progress', () => {
     expect(valleyReducer(s, { type: 'solve', level: 'lantern-1' }).solved).toEqual(['lantern-1'])
   })
 
+  it("Bright's Test: a pass lets you climb; a fail puts the places you slipped on into Service", () => {
+    let s = { ...initialValley(), metBright: true, gateOpen: true }
+    expect(testReady(s)).toBe(true)
+    s = valleyReducer(s, { type: 'testResult', passed: false, slipped: ['log-jam', 'the-mill', 'log-jam'] })
+    expect(s).toMatchObject({ testAttempts: 1, testPassed: false, service: ['log-jam', 'the-mill'] })
+    expect(testReady(s)).toBe(false)
+    s = valleyReducer(s, { type: 'serve', id: 'log-jam' })
+    s = valleyReducer(s, { type: 'serve', id: 'lantern-road' }) // not in Service: no change
+    expect(s.service).toEqual(['the-mill'])
+    s = valleyReducer(s, { type: 'serve', id: 'the-mill' })
+    expect(testReady(s)).toBe(true)
+    s = valleyReducer(s, { type: 'testResult', passed: true, slipped: ['ferry-stones'] })
+    expect(s).toMatchObject({ testAttempts: 2, testPassed: true, service: [] })
+    expect(valleyReducer(s, { type: 'testResult', passed: false, slipped: [] })).toBe(s) // passed stays passed
+  })
+
+  it('a fail with nothing named still gives you somewhere to practise', () => {
+    const s = valleyReducer({ ...initialValley(), gateOpen: true }, { type: 'testResult', passed: false, slipped: [] })
+    expect(s.service.length).toBe(FIRST_LIGHT_ZONES.length)
+  })
+
+  it('Bright moves from his camp, to the gate, to the Clearing', () => {
+    const all = FIRST_LIGHT_ZONES.map((z) => z.id)
+    expect(brightAt(initialValley())).toEqual(BRIGHT_CAMP)
+    expect(brightAt({ ...initialValley(), cleared: all })).not.toEqual(BRIGHT_CAMP)
+    const at = brightAt({ ...initialValley(), cleared: all, gateOpen: true })
+    expect(at).toEqual(BRIGHT_IN_CLEARING)
+    expect(inClearing(at[0], at[1])).toBe(true)
+  })
+
   it('parses saved progress leniently', () => {
     expect(parseValley(null)).toEqual(initialValley())
-    expect(parseValley({ metBright: true, visited: ['log-jam', 'nope', 'log-jam'], gateOpen: 'yes' })).toEqual({
+    expect(parseValley({ metBright: true, visited: ['log-jam', 'nope', 'log-jam'], gateOpen: 'yes', testAttempts: -2, service: ['the-mill', 7] })).toEqual({
       ...initialValley(),
       metBright: true,
       visited: ['log-jam'],
+      service: ['the-mill'],
     })
   })
 })

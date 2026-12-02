@@ -3,7 +3,7 @@
 // bot: introduce, develop, twist, combine.
 
 import type { ZoneId } from '../floors/firstLight.ts'
-import { CARDBOT_LEVELS, GLITCH_LEVELS, TANGLE_LEVELS, type CardBotLevel } from '../cardbot/levels.ts'
+import { CARDBOT_LEVELS, GLITCH_LEVELS, TANGLE_LEVELS, TEST_LEVELS, type CardBotLevel } from '../cardbot/levels.ts'
 import type { Island, PuzzleLevel } from './puzzles.ts'
 
 const LIBRARY_BIG = Array.from({ length: 31 }, (_, i) => 2 + i * 3 + (i % 3))
@@ -320,14 +320,149 @@ export const TANGLE_INTEGRITY = 5
 /** A knot, once undone, stays undone: it is kept with the solved levels. */
 export const knotKey = (id: TangleKnot['id']) => `knot:${id}`
 
+/** The far lake, for Bright's Test: the cheap first crossing is a trap. */
+const FAR_LAKE: Island[] = [
+  { id: 'A', x: 8, y: 30 },
+  { id: 'B', x: 40, y: 18 },
+  { id: 'C', x: 25, y: 70 },
+  { id: 'D', x: 62, y: 45 },
+  { id: 'E', x: 70, y: 82 },
+  { id: 'F', x: 92, y: 55 },
+]
+const FAR_STONES: [string, string, number][] = [
+  ['A', 'B', 4], ['A', 'C', 1], ['C', 'B', 2], ['B', 'D', 5], ['C', 'E', 9],
+  ['D', 'E', 1], ['B', 'E', 7], ['D', 'F', 6], ['E', 'F', 2],
+]
+
+/** Bright's Test on the hands-on places: harder than the places, no hints. Two of each, so a retake differs. */
+export const TEST_PUZZLES: readonly PuzzleLevel[] = [
+  // Switchback Falls
+  {
+    id: 'test-falls-a', zone: 'switchback-falls', kind: 'bits', title: 'Six lamps',
+    brief: 'Six lamps on the top gate. What number are they showing?',
+    lamps: 6, showValues: false, mode: 'read', pattern: [true, false, true, true, false, true],
+    hint: '', lesson: 'Six bits, read right.',
+  },
+  {
+    id: 'test-falls-b', zone: 'switchback-falls', kind: 'bits', title: 'Six lamps',
+    brief: 'Six lamps on the top gate. Light 38.',
+    lamps: 6, showValues: false, mode: 'make', target: 38,
+    hint: '', lesson: 'Six bits, set right.',
+  },
+  // the Market
+  {
+    id: 'test-market-a', zone: 'the-market', kind: 'boxes', title: 'No spare box',
+    brief: 'Two boxes, no spare, and a strange set of steps. What is in each box at the end?',
+    boxes: ['a', 'b'],
+    steps: [
+      { set: 'a', to: { n: 6 } },
+      { set: 'b', to: { n: 2 } },
+      { set: 'a', to: { add: [{ box: 'a' }, { box: 'b' }] } },
+      { set: 'b', to: { sub: [{ box: 'a' }, { box: 'b' }] } },
+      { set: 'a', to: { sub: [{ box: 'a' }, { box: 'b' }] } },
+    ],
+    hint: '', lesson: 'They swapped, with no spare box. Every step uses the boxes as they are at that moment.',
+  },
+  {
+    id: 'test-market-b', zone: 'the-market', kind: 'boxes', title: 'Doubling up',
+    brief: 'Follow every step. What is in each box at the end?',
+    boxes: ['x', 'y'],
+    steps: [
+      { set: 'x', to: { n: 1 } },
+      { set: 'y', to: { add: [{ box: 'x' }, { box: 'x' }] } },
+      { set: 'x', to: { add: [{ box: 'y' }, { box: 'y' }] } },
+      { set: 'y', to: { add: [{ box: 'x' }, { box: 'y' }] } },
+      { set: 'x', to: { sub: [{ box: 'x' }, { n: 1 }] } },
+    ],
+    hint: '', lesson: 'Traced right through.',
+  },
+  // the Log Jam
+  {
+    id: 'test-logjam-a', zone: 'log-jam', kind: 'logs', title: 'The wedged river',
+    brief: 'Neighbours only, and not one swap to spare.',
+    logs: [5, 3, 1, 4, 2], rule: 'adjacent', maxSwaps: 7,
+    hint: '', lesson: 'Bubbled into order with no wasted swaps.',
+  },
+  {
+    id: 'test-logjam-b', zone: 'log-jam', kind: 'logs', title: 'The full river',
+    brief: 'Six logs, any two can swap, and not one swap to spare.',
+    logs: [6, 4, 1, 5, 2, 3], rule: 'any', maxSwaps: 4,
+    hint: '', lesson: 'Each log straight to its place: no wasted swaps.',
+  },
+  // the Lost Library
+  {
+    id: 'test-library-a', zone: 'lost-library', kind: 'shelves', title: 'The tall shelf',
+    brief: 'Thirty-one sorted shelves. Find book 31 in five looks.',
+    books: Array.from({ length: 31 }, (_, i) => 4 + i * 3), sorted: true, target: 31, maxLooks: 5,
+    hint: '', lesson: 'Halved every time.',
+  },
+  {
+    id: 'test-library-b', zone: 'lost-library', kind: 'shelves', title: 'The tallest shelf',
+    brief: 'Sixty-three sorted shelves. Find book 203 in six looks.',
+    books: Array.from({ length: 63 }, (_, i) => 3 + i * 4), sorted: true, target: 203, maxLooks: 6,
+    hint: '', lesson: 'Sixty-three shelves, six looks. Halving wins.',
+  },
+  // the Bakery and the Quay
+  {
+    id: 'test-bakery-a', zone: 'bakery-quay', kind: 'stack', title: 'The busy morning',
+    brief: 'Five plates, A to E, off the line in order. The orders are C, B, E, D, A.',
+    incoming: ['A', 'B', 'C', 'D', 'E'], wanted: ['C', 'B', 'E', 'D', 'A'],
+    hint: '', lesson: 'Last in, first out, under pressure.',
+  },
+  {
+    id: 'test-quay-b', zone: 'bakery-quay', kind: 'queue', title: 'The busy quay',
+    brief: 'A busy day at the quay. Which boats leave, in what order?',
+    events: [
+      { arrive: 'Gull' }, { arrive: 'Heron' }, { arrive: 'Tern' }, { depart: true }, { arrive: 'Puffin' },
+      { depart: true }, { arrive: 'Kite' }, { depart: true }, { arrive: 'Wren' }, { depart: true },
+    ],
+    hint: '', lesson: 'First in, first out, all day.',
+  },
+  // the Ferry Stones
+  {
+    id: 'test-ferry-a', zone: 'ferry-stones', kind: 'islands', title: 'The far lake',
+    brief: 'The far lake. Get from A to F as quickly as you can.',
+    islands: FAR_LAKE, bridges: FAR_STONES, start: 'A', mode: 'quickest', goal: 'F',
+    hint: '', lesson: 'The quickest way, found.',
+  },
+  {
+    id: 'test-ferry-b', zone: 'ferry-stones', kind: 'islands', title: 'The far lake',
+    brief: 'Deliver to every island on the far lake, from A, in five crossings.',
+    islands: FAR_LAKE, bridges: FAR_STONES, start: 'A', mode: 'tour', maxMoves: 5,
+    hint: '', lesson: 'Every island, nothing wasted.',
+  },
+]
+
+/**
+ * Bright's Test (Floor 1 doc §6): one task per place in the valley, harder than
+ * the places, with no hints. Retakes use the next variant where there is one.
+ */
+export const BRIGHTS_TEST: readonly { zone: ZoneId; variants: string[] }[] = [
+  { zone: 'lantern-road', variants: ['test-lantern-a', 'test-lantern-b'] },
+  { zone: 'switchback-falls', variants: ['test-falls-a', 'test-falls-b'] },
+  { zone: 'forking-woods', variants: ['test-woods'] },
+  { zone: 'the-mill', variants: ['test-mill'] },
+  { zone: 'the-market', variants: ['test-market-a', 'test-market-b'] },
+  { zone: 'log-jam', variants: ['test-logjam-a', 'test-logjam-b'] },
+  { zone: 'lost-library', variants: ['test-library-a', 'test-library-b'] },
+  { zone: 'bakery-quay', variants: ['test-bakery-a', 'test-quay-b'] },
+  { zone: 'ferry-stones', variants: ['test-ferry-a', 'test-ferry-b'] },
+]
+
+/** The Integrity you bring to Bright's Test. Run out and you go into his Service. */
+export const TEST_INTEGRITY = 5
+
+/** The tasks for an attempt (0 for the first): each place's next variant. */
+export const testTasks = (attempt: number) => BRIGHTS_TEST.map((t) => ({ zone: t.zone, id: t.variants[attempt % t.variants.length] }))
+
 export const puzzleById = (id: string) =>
-  PUZZLE_LEVELS.find((l) => l.id === id) ?? GLITCH_PUZZLES.find((l) => l.id === id) ?? TANGLE_PUZZLES.find((l) => l.id === id)
+  PUZZLE_LEVELS.find((l) => l.id === id) ?? GLITCH_PUZZLES.find((l) => l.id === id) ?? TANGLE_PUZZLES.find((l) => l.id === id) ?? TEST_PUZZLES.find((l) => l.id === id)
 
 /** Any valley level, card bot or puzzle. */
 export type ValleyLevel = { type: 'cardbot'; level: CardBotLevel } | { type: 'puzzle'; level: PuzzleLevel }
 
 export function valleyLevel(id: string): ValleyLevel | undefined {
-  const c = CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id)
+  const c = CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id) ?? TEST_LEVELS.find((l) => l.id === id)
   if (c) return { type: 'cardbot', level: c }
   const p = puzzleById(id)
   return p ? { type: 'puzzle', level: p } : undefined

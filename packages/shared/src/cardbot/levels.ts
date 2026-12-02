@@ -272,9 +272,91 @@ export const TANGLE_LEVELS: readonly CardBotLevel[] = [
   },
 ]
 
+/**
+ * The Forking Woods for Bright's Test: two forks, and at each one the road may
+ * be blocked by a tree (turn left), by water (turn right) or not at all (straight
+ * on). The visible night is water, then tree; hidden.ts has the other eight.
+ */
+export type Fork = 'tree' | 'water' | 'clear'
+export function forkWoods(first: Fork, second: Fork): Layout {
+  const g = Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => '#'))
+  const turnL: Record<string, [number, number]> = { '1,0': [0, -1], '0,-1': [-1, 0], '-1,0': [0, 1], '0,1': [1, 0] }
+  const turnR: Record<string, [number, number]> = { '1,0': [0, 1], '0,1': [-1, 0], '-1,0': [0, -1], '0,-1': [1, 0] }
+  let [x, y] = [3, 4]
+  let d: [number, number] = [1, 0]
+  for (const c of [[1, 4], [2, 4], [3, 4]]) g[c[1]][c[0]] = '='
+  const forks = [first, second]
+  for (let f = 0; f < 2; f++) {
+    const [ax, ay] = [x + d[0], y + d[1]]
+    if (forks[f] === 'water') g[ay][ax] = '~'
+    if (forks[f] !== 'clear') d = (forks[f] === 'tree' ? turnL : turnR)[d.join(',')]
+    for (let i = 1; i <= 2; i++) g[y + d[1] * i][x + d[0] * i] = '='
+    ;[x, y] = [x + d[0] * 2, y + d[1] * 2]
+  }
+  g[y][x] = 'H'
+  return { rows: g.map((r) => r.join('')), start: { x: 1, y: 4, dir: 'E' } }
+}
+
+/**
+ * Bright's Test on the card bot (Floor 1 doc §6): harder than the places, no
+ * hints. One per card-bot place; the Lantern Road has two so a retake differs.
+ */
+export const TEST_LEVELS: readonly CardBotLevel[] = [
+  {
+    id: 'test-lantern-a',
+    zone: 'lantern-road',
+    title: 'The crooked road',
+    brief: 'Somebody laid these cards for the long road, and one of them is wrong. Find it and fix it.',
+    goal: 'home',
+    layout: { rows: ['#########', '#====####', '####=####', '####===H#', '#########'], start: { x: 1, y: 1, dir: 'E' } },
+    ops: MOVES,
+    conds: [],
+    starter: [s(), s(), s(), L(), s(), s(), L(), s(), s(), s()],
+    hint: '',
+    lesson: 'Fixed. Reading cards one at a time, in order, is how you find a bug.',
+  },
+  {
+    id: 'test-lantern-b',
+    zone: 'lantern-road',
+    title: 'The winding road',
+    brief: 'A road that winds four ways. Walk the bot home.',
+    goal: 'home',
+    layout: { rows: ['########', '###===##', '###=#=H#', '#===####', '########'], start: { x: 1, y: 3, dir: 'E' } },
+    ops: MOVES,
+    conds: [],
+    hint: '',
+    lesson: 'Home. Every turn, in the right order.',
+  },
+  {
+    id: 'test-woods',
+    zone: 'forking-woods',
+    title: 'Any night in the woods',
+    brief: 'Two forks. At each, the road may be blocked by a tree, by water, or not at all. Your cards must work on every night.',
+    goal: 'home',
+    layout: forkWoods('water', 'tree'),
+    ops: [...MOVES, 'if'],
+    conds: ['tree-ahead', 'water-ahead', 'clear-ahead'],
+    hint: '',
+    lesson: 'Every night, one set of cards. An If inside an If covers three choices.',
+  },
+  {
+    id: 'test-mill',
+    zone: 'the-mill',
+    title: 'The mill stairs',
+    brief: 'The stairs up to the mill: step, up, step, up. Five cards at most.',
+    goal: 'home',
+    layout: { rows: ['########', '######H#', '#####==#', '####==##', '###==###', '##==####', '#==#####', '########'], start: { x: 1, y: 6, dir: 'E' } },
+    ops: [...MOVES, 'repeat'],
+    conds: [],
+    maxCards: 5,
+    hint: '',
+    lesson: 'Spot the pattern, write it once, repeat it.',
+  },
+]
+
 export const levelsFor = (zone: ZoneId) => CARDBOT_LEVELS.filter((l) => l.zone === zone)
 export const levelById = (id: string) =>
-  CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id)
+  CARDBOT_LEVELS.find((l) => l.id === id) ?? GLITCH_LEVELS.find((l) => l.id === id) ?? TANGLE_LEVELS.find((l) => l.id === id) ?? TEST_LEVELS.find((l) => l.id === id)
 /** The places whose challenge is the card bot. */
 export const CARDBOT_ZONES: readonly ZoneId[] = [...new Set(CARDBOT_LEVELS.map((l) => l.zone))]
 

@@ -60,6 +60,15 @@ describe('CardBotRoom', () => {
     expect(await submit('tangle-road-2', walk)).toMatchObject({ kind: 'rejected', reason: 'only 8 cards fit here' })
   })
 
+  it("grades Bright's Test woods on every night, so a tree-only check fails", async () => {
+    const R = (): Card => ({ op: 'right' })
+    const fork: Card = { op: 'if', cond: 'tree-ahead', then: [L()], else: [{ op: 'if', cond: 'water-ahead', then: [R()], else: [] }] }
+    expect(await submit('test-woods', [s(), s(), fork, s(), s(), fork, s(), s()])).toEqual({ kind: 'pass' })
+    // right on the night you can see (water, then tree), wrong on another
+    const seen: Card[] = [s(), s(), R(), s(), s(), L(), s(), s()]
+    expect(await submit('test-woods', seen)).toMatchObject({ kind: 'fail', hidden: true })
+  })
+
   it('refuses a level that does not exist', async () => {
     await expect(new Client(url).create(CARDBOT_ROOM, { level: 'nope' })).rejects.toThrow()
   })

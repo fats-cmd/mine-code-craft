@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FIRST_LIGHT_ZONES } from '../floors/firstLight.ts'
-import { GLITCH_PUZZLES, PLAYABLE_ZONES, PUZZLE_LEVELS, TANGLE_KNOTS, TANGLE_PUZZLES, valleyLevel, valleyLevelsFor } from './levels.ts'
+import { BRIGHTS_TEST, GLITCH_PUZZLES, PLAYABLE_ZONES, PUZZLE_LEVELS, TANGLE_KNOTS, TANGLE_PUZZLES, TEST_PUZZLES, testTasks, valleyLevel, valleyLevelsFor } from './levels.ts'
 import { bitsValue, describeStep, fewestSwaps, grade, lampValues, quickest, runBoxes, type PuzzleLevel } from './puzzles.ts'
 
 const T = true
@@ -31,6 +31,18 @@ const ANSWERS: Record<string, unknown> = {
   'glitch-wisp-2': [T, T, F, F],
   'glitch-jumble-1': [[0, 2], [1, 2]],
   'glitch-jumble-2': [[0, 1], [1, 2]],
+  'test-falls-a': 45,
+  'test-falls-b': [T, F, F, T, T, F],
+  'test-market-a': { a: 2, b: 6 },
+  'test-market-b': { x: 3, y: 6 },
+  'test-logjam-a': [[0, 1], [1, 2], [2, 3], [3, 4], [0, 1], [2, 3], [1, 2]],
+  'test-logjam-b': [[0, 2], [1, 4], [2, 5], [3, 4]],
+  'test-library-a': [15, 7, 11, 9],
+  'test-library-b': [31, 47, 55, 51, 49, 50],
+  'test-bakery-a': ['push', 'push', 'push', 'pop', 'pop', 'push', 'push', 'pop', 'pop', 'pop'],
+  'test-quay-b': ['Gull', 'Heron', 'Tern', 'Puffin'],
+  'test-ferry-a': ['A', 'C', 'B', 'D', 'E', 'F'],
+  'test-ferry-b': ['A', 'C', 'B', 'D', 'E', 'F'],
   'tangle-road-1': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
   'tangle-record-1': [[0, 1], [1, 3], [2, 4]],
   'tangle-record-2': [7, 3],
@@ -45,7 +57,7 @@ describe('the puzzle places', () => {
     for (const z of FIRST_LIGHT_ZONES) expect(valleyLevelsFor(z.id).length, z.id).toBeGreaterThan(0)
   })
 
-  for (const level of [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES] as PuzzleLevel[]) {
+  for (const level of [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES, ...TEST_PUZZLES] as PuzzleLevel[]) {
     it(`${level.id}: the known answer passes, and nonsense fails`, () => {
       expect(ANSWERS[level.id], 'a reference answer').toBeDefined()
       expect(grade(level, ANSWERS[level.id])).toEqual({ ok: true })
@@ -55,8 +67,34 @@ describe('the puzzle places', () => {
   }
 
   it('ids are unique across every valley level', () => {
-    const ids = [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES].map((l) => l.id)
+    const ids = [...PUZZLE_LEVELS, ...GLITCH_PUZZLES, ...TANGLE_PUZZLES, ...TEST_PUZZLES].map((l) => l.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe("Bright's Test", () => {
+  it('sets one task per place, each a real level from that place, with no hints', () => {
+    expect(BRIGHTS_TEST.map((t) => t.zone).sort()).toEqual(FIRST_LIGHT_ZONES.map((z) => z.id).sort())
+    for (const t of BRIGHTS_TEST)
+      for (const id of t.variants) {
+        const v = valleyLevel(id)
+        expect(v?.level.zone, id).toBe(t.zone)
+        expect(v?.level.hint, id).toBe('')
+      }
+  })
+
+  it('a retake gets the other variant where there is one', () => {
+    const first = testTasks(0).map((t) => t.id)
+    const second = testTasks(1).map((t) => t.id)
+    expect(first.filter((id, i) => id !== second[i]).length).toBeGreaterThanOrEqual(6)
+    expect(testTasks(2)).toEqual(testTasks(0))
+  })
+
+  it('the tidy-looking answers are wrong', () => {
+    const lake = TEST_PUZZLES.find((l) => l.id === 'test-ferry-a')!
+    expect(grade(lake, ['A', 'B', 'D', 'E', 'F']).ok).toBe(false) // fewest crossings, not quickest
+    const jam = TEST_PUZZLES.find((l) => l.id === 'test-logjam-a')!
+    expect(jam.kind === 'logs' && fewestSwaps(jam)).toBe(7)
   })
 })
 

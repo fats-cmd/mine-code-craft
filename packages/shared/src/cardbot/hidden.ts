@@ -6,6 +6,7 @@
 // layout it failed on: that's a test case, not an answer.
 
 import type { Layout } from './cardbot.ts'
+import { forkWoods, type Fork } from './levels.ts'
 
 const WALL = '#########'
 
@@ -41,4 +42,9 @@ export const HIDDEN_LAYOUTS: Record<string, Layout[]> = {
     { rows: ['#########', '#===#####', '###=#####', '###===###', '#####H###', '#########'], start: { x: 1, y: 1, dir: 'E' } },
     { rows: ['##########', '#=======H#', '##########'], start: { x: 1, y: 1, dir: 'E' } },
   ],
+  // Bright's Test: every other night in the woods
+  'test-woods': (['tree', 'water', 'clear'] as Fork[])
+    .flatMap((a) => (['tree', 'water', 'clear'] as Fork[]).map((b) => [a, b] as const))
+    .filter(([a, b]) => !(a === 'water' && b === 'tree'))
+    .map(([a, b]) => forkWoods(a, b)),
 }

@@ -79,6 +79,7 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **Bright** | Floor 1's keeper and the Climber's guide: he got stuck at the gate, you free it together, then he gives his own Test. A real person who agreed to appear. |
 | **The Tangle** | The creature of disorder choking Floor 1's gate; weakened by putting the valley in order, then beaten with Bright at the gate by undoing its three **knots** (road, record, seal). |
 | **Knot** | One of the Tangle's three parts at the gate: a short run of puzzles from the valley's places. Once undone, it stays undone. |
+| **Bright's Test** | Floor 1's Lord's Test: nine harder tasks, one from every place in the valley, no hints, taken with Bright at the foot of the Clearing's stair. Fail it and the places you slipped on become your **Service**. |
 | **Glitch** | A small creature broken loose from the Tangle, roaming Floor 1's paths; beaten with a short card-bot puzzle once the place that teaches its weakness is in order. Five kinds: **Skitterstep**, **Forkfang**, **Loopling**, **Flickerwisp**, **Jumbleback**. |
 | **Spark** | One of three tries in a Glitch fight; a miss costs one, and losing all three lets the Glitch get away. |
 | **Card bot** | Floor 1's lantern-bot, programmed with cards (step, turn, if, repeat): the Machine family for beginners. |
