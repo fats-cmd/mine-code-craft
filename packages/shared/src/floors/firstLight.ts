@@ -133,6 +133,12 @@ export interface ValleyProgress {
   solved: string[]
   /** The Tangle undone and the gate open. */
   gateOpen: boolean
+  /** How many times you've taken Bright's Test. */
+  testAttempts: number
+  /** Passed Bright's Test: you may climb. */
+  testPassed: boolean
+  /** Bright's Service after a failed Test: the places to practise in before a retake. */
+  service: ZoneId[]
 }
 
 export type ValleyAction =
@@ -142,10 +148,14 @@ export type ValleyAction =
   | { type: 'clear'; id: ZoneId }
   | { type: 'solve'; level: string }
   | { type: 'openGate' }
+  /** Bright's Test is over: passed, or the places you slipped on (they become your Service). */
+  | { type: 'testResult'; passed: boolean; slipped: ZoneId[] }
+  /** You practised a place in Bright's Service. */
+  | { type: 'serve'; id: ZoneId }
   | { type: 'reset' }
 
 export function initialValley(): ValleyProgress {
-  return { heardBright: false, metBright: false, visited: [], cleared: [], solved: [], gateOpen: false }
+  return { heardBright: false, metBright: false, visited: [], cleared: [], solved: [], gateOpen: false, testAttempts: 0, testPassed: false, service: [] }
 }
 
 const isZone = (id: unknown): id is ZoneId => FIRST_LIGHT_ZONES.some((z) => z.id === id)
@@ -166,6 +176,15 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
       return typeof a.level !== 'string' || s.solved.includes(a.level) ? s : { ...s, solved: [...s.solved, a.level] }
     case 'openGate':
       return { ...s, gateOpen: true }
+    case 'testResult': {
+      if (s.testPassed) return s
+      const slipped = [...new Set((a.slipped ?? []).filter(isZone))]
+      // Failing with nothing to practise can't happen, but never leave you stuck: practise everywhere.
+      const service = a.passed ? [] : slipped.length ? slipped : FIRST_LIGHT_ZONES.map((z) => z.id)
+      return { ...s, testAttempts: s.testAttempts + 1, testPassed: a.passed === true, service }
+    }
+    case 'serve':
+      return s.service.includes(a.id) ? { ...s, service: s.service.filter((z) => z !== a.id) } : s
     case 'reset':
       return initialValley()
   }
@@ -174,9 +193,15 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
 /** Where Bright waits once the valley is in order: by the gate, ready to face the Tangle with you. */
 export const BRIGHT_AT_GATE: [number, number] = [7, -152]
 
-/** Where Bright is: at his camp, until all nine places are in order. */
+/** Where Bright waits once the gate is open: in the Clearing, at the foot of the stair, to give his Test. */
+export const BRIGHT_IN_CLEARING: [number, number] = [8, -184]
+
+/** Where Bright is: at his camp, by the gate once the valley is in order, and in the Clearing once it's open. */
 export const brightAt = (s: ValleyProgress): [number, number] =>
-  s.cleared.length >= FIRST_LIGHT_ZONES.length ? BRIGHT_AT_GATE : BRIGHT_CAMP
+  s.gateOpen ? BRIGHT_IN_CLEARING : s.cleared.length >= FIRST_LIGHT_ZONES.length ? BRIGHT_AT_GATE : BRIGHT_CAMP
+
+/** Whether you may take Bright's Test now: the gate is open, you haven't passed, and your Service is done. */
+export const testReady = (s: ValleyProgress) => s.gateOpen && !s.testPassed && s.service.length === 0
 
 /** A zone's pad is open once Bright has sent you out and the zones it builds on are cleared. */
 export function zoneOpen(s: ValleyProgress, id: ZoneId): boolean {
@@ -196,5 +221,8 @@ export function parseValley(raw: unknown): ValleyProgress {
     cleared: zones(r.cleared),
     solved: Array.isArray(r.solved) ? [...new Set(r.solved.filter((x): x is string => typeof x === 'string' && x.length < 40))].slice(0, 100) : [],
     gateOpen: r.gateOpen === true,
+    testAttempts: Number.isInteger(r.testAttempts) && (r.testAttempts as number) >= 0 ? Math.min(r.testAttempts as number, 1000) : 0,
+    testPassed: r.testPassed === true,
+    service: zones(r.service),
   }
 }

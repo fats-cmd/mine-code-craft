@@ -79,7 +79,7 @@ Guide: [`design/CHARACTERS.md`](./design/CHARACTERS.md).
      - **The Ferry Stones:** routes, a tour and the quickest path.
 
      Each is shared rules plus a toy, graded by `PuzzleRoom`. All nine places are playable.
-  4. Glitches ✅ and the Tangle's design ✅. Five designed Glitches roam the valley, three of them fightable now; the Tangle loses a tendril per place. The Tangle fight ✅: three knots made of the valley's own puzzles, with 5 Integrity, and a knockout restarts only the current knot. Winning opens the gate. Still to come: Bright's Test.
+  4. Glitches ✅ and the Tangle's design ✅. Five designed Glitches roam the valley, three of them fightable now; the Tangle loses a tendril per place. The Tangle fight ✅: three knots made of the valley's own puzzles, with 5 Integrity, and a knockout restarts only the current knot. Winning opens the gate. Bright's Test ✅: nine harder tasks, one per place, no hints, 5 Integrity. A fail puts the places you slipped on into Bright's Service; a pass frees you to climb (Floor 2 is to come).
   5. The Clearing as lobby and checkpoint (folds in M4c).
   6. Art and sound, including Bright's likeness.
 

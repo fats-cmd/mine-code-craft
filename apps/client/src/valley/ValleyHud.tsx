@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react"
-import { FIRST_LIGHT_ZONES, GLITCHES, PLAYABLE_ZONES, TANGLE_KNOTS, knotKey, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
+import { FIRST_LIGHT_ZONES, GLITCHES, PLAYABLE_ZONES, TANGLE_KNOTS, knotKey, testReady, zoneOpen, type ValleyProgress, type ZoneDef } from "@mcc/shared"
 import GlitchFight from "../cardbot/GlitchFight"
+import BrightsTest from "../cardbot/BrightsTest"
 import TangleFight from "../cardbot/TangleFight"
 import ZoneTrial from "../cardbot/ZoneTrial"
 import { isTyping } from "../chat/typing"
 import { useValley, type ValleyTarget } from "./ValleyContext"
-import { BRIGHT_CALL, FIRST_MEETING, GATE_AGAIN, GATE_NOT_YET, GATE_READY, brightAgain, glitchNotYet, type Line } from "./bright"
+import { BRIGHT_CALL, FIRST_MEETING, GATE_AGAIN, GATE_NOT_YET, GATE_READY, TEST_AGAIN, TEST_FIRST, brightAgain, glitchNotYet, type Line } from "./bright"
 
 // First Light's HUD: where you are and what to do next, Bright's dialogue,
 // the pad cards (name, idea, time, XP, open or locked) and Bright's notes.
@@ -15,7 +16,9 @@ const CALL_MS = 7000
 function objective(p: ValleyProgress, place: string): string | null {
     if (!p.heardBright) return null // you wake knowing nothing
     if (!p.metBright) return "Follow the lanterns to the voice"
-    if (p.gateOpen) return place === "The Clearing" ? "The Clearing: everyone on Floor 1 meets here" : "Go through the gate"
+    if (p.testPassed) return "You passed Bright's Test · Floor 2 is coming"
+    if (p.service.length) return `Bright's Service · practise at ${p.service.map(zoneName).join(", ")}`
+    if (p.gateOpen) return place === "The Clearing" ? "Bright's Test: talk to Bright by the stair" : p.testAttempts ? "Find Bright in the Clearing" : "Go through the gate and find Bright"
     const n = FIRST_LIGHT_ZONES.length
     if (p.cleared.length < n) return `Put the valley in order · ${p.cleared.length}/${n} places`
     const undone = TANGLE_KNOTS.filter((k) => p.solved.includes(knotKey(k.id))).length
@@ -24,6 +27,7 @@ function objective(p: ValleyProgress, place: string): string | null {
 }
 
 const valleyInOrder = (p: ValleyProgress) => p.cleared.length >= FIRST_LIGHT_ZONES.length
+const zoneName = (id: ZoneDef["id"]) => FIRST_LIGHT_ZONES.find((z) => z.id === id)!.name
 
 function prompt(t: ValleyTarget, metBright: boolean): string {
     if (t.kind === "bright") return metBright ? "talk to Bright" : "talk to the stranger"
@@ -34,7 +38,7 @@ function prompt(t: ValleyTarget, metBright: boolean): string {
 
 export default function ValleyHud() {
     const v = useValley()
-    const { progress, place, nearby, dialogue, card, trial, fight, tangle } = v
+    const { progress, place, nearby, dialogue, card, trial, fight, tangle, test } = v
     const [step, setStep] = useState(0)
     const [journal, setJournal] = useState(false)
     const [call, setCall] = useState(false)
@@ -69,15 +73,15 @@ export default function ValleyHud() {
     }
 
     // E talks, looks, advances; Esc closes; J toggles Bright's notes.
-    const latest = useRef({ advance, nearby, dialogue, card, start, trial, fight, tangle })
+    const latest = useRef({ advance, nearby, dialogue, card, start, trial, fight, tangle, test })
     useEffect(() => {
-        latest.current = { advance, nearby, dialogue, card, start, trial, fight, tangle }
+        latest.current = { advance, nearby, dialogue, card, start, trial, fight, tangle, test }
     })
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (isTyping() || e.repeat) return
             const s = latest.current
-            if (s.trial || s.fight || s.tangle) return // the challenge has the keyboard
+            if (s.trial || s.fight || s.tangle || s.test) return // the challenge has the keyboard
             if (e.code === "KeyE") {
                 if (s.dialogue) return s.advance()
                 if (s.card) {
@@ -87,7 +91,8 @@ export default function ValleyHud() {
                 const t = s.nearby
                 if (!t) return
                 if (t.kind === "bright") {
-                    if (v.progress.metBright) s.start(brightAgain(v.progress))
+                    if (testReady(v.progress)) s.start(v.progress.testAttempts ? TEST_AGAIN : TEST_FIRST, v.openTest)
+                    else if (v.progress.metBright) s.start(brightAgain(v.progress))
                     else s.start(FIRST_MEETING, () => v.dispatch({ type: "metBright" }))
                 } else if (t.kind === "gate") {
                     if (!valleyInOrder(v.progress)) s.start(GATE_NOT_YET)
@@ -157,6 +162,7 @@ export default function ValleyHud() {
             {trial && <ZoneTrial zone={trial} onClose={v.closeTrial} />}
             {fight && <GlitchFight id={fight} />}
             {tangle && <TangleFight />}
+            {test && <BrightsTest />}
         </>
     )
 }
@@ -180,15 +186,17 @@ function PadCard({ zone, progress, compact = false }: { zone: ZoneDef; progress:
     const open = zoneOpen(progress, zone.id)
     const missing = zone.needs.filter((n) => !progress.cleared.includes(n)).map((n) => FIRST_LIGHT_ZONES.find((z) => z.id === n)!.name)
     const ready = PLAYABLE_ZONES.includes(zone.id)
-    const status = cleared
-        ? ready ? "In order ✓ · E to play again" : "In order ✓"
-        : !progress.metBright
-          ? "Locked · talk to the stranger at the camp first"
-          : !open
-            ? `Locked · put ${missing.join(" and ")} in order first`
-            : ready
-              ? compact ? "Open · E to look" : "Open · press E to begin"
-              : "Coming soon · this place's challenge arrives in a later build"
+    const status = progress.service.includes(zone.id)
+        ? "Bright's Service · practise here · E to play"
+        : cleared
+          ? ready ? "In order ✓ · E to play again" : "In order ✓"
+          : !progress.metBright
+            ? "Locked · talk to the stranger at the camp first"
+            : !open
+              ? `Locked · put ${missing.join(" and ")} in order first`
+              : ready
+                ? compact ? "Open · E to look" : "Open · press E to begin"
+                : "Coming soon · this place's challenge arrives in a later build"
     return (
         <div
             className={`${compact ? "pointer-events-none absolute bottom-40 left-1/2 -translate-x-1/2" : ""} w-72 rounded-xl bg-slate-900/95 p-4 text-slate-100 shadow-xl ring-1 ring-white/10`}
@@ -221,11 +229,12 @@ function Journal({ progress, onClose }: { progress: ValleyProgress; onClose: () 
                     {FIRST_LIGHT_ZONES.map((z) => {
                         const cleared = progress.cleared.includes(z.id)
                         const seen = progress.visited.includes(z.id)
+                        const serve = progress.service.includes(z.id)
                         return (
                             <li key={z.id} className="flex items-baseline gap-3 py-1.5 text-sm">
                                 <span className="w-5">{cleared ? "✓" : seen ? "•" : "○"}</span>
                                 <span className="flex-1 font-semibold">{z.name}</span>
-                                <span className="text-xs text-[#8a6b4a]">{z.concept}</span>
+                                <span className="text-xs text-[#8a6b4a]">{serve ? "⚑ practise here" : z.concept}</span>
                             </li>
                         )
                     })}

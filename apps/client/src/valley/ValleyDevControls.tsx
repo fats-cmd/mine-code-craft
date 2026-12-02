@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { button, useControls } from "leva"
-import { BRIGHT_CAMP, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, GLITCHES, SPAWN } from "@mcc/shared"
+import { BRIGHT_CAMP, BRIGHT_IN_CLEARING, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, GLITCHES, SPAWN } from "@mcc/shared"
 import { useFloor } from "../floor/FloorContext"
 import { useValley } from "./ValleyContext"
 
@@ -26,6 +26,7 @@ export default function ValleyDevControls() {
             ),
             "→ the gate": button(() => (teleportRef.current = [FIRST_LIGHT_GATE[0], 2, FIRST_LIGHT_GATE[1] + 5])),
             "→ the Clearing": button(() => (teleportRef.current = [0, 2, -180])),
+            "→ Bright in the Clearing": button(() => (teleportRef.current = [BRIGHT_IN_CLEARING[0] - 2, 2, BRIGHT_IN_CLEARING[1] + 2])),
             "meet Bright": button(() => dispatch({ type: "metBright" })),
             "clear all places": button(() => FIRST_LIGHT_ZONES.forEach((z) => dispatch({ type: "clear", id: z.id }))),
             "open the gate": button(() => dispatch({ type: "openGate" })),

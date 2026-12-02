@@ -33,7 +33,7 @@ export default function PuzzlePanel({ level, onPass, onMiss }: { level: PuzzleLe
             onMiss?.()
             const n = misses + 1
             setMisses(n)
-            setNote({ tone: "bad", text: n >= 2 ? `${v.reason} Bright: "${level.hint}"` : v.reason })
+            setNote({ tone: "bad", text: n >= 2 && level.hint ? `${v.reason} Bright: "${level.hint}"` : v.reason })
         }
     }
 

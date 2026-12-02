@@ -27,6 +27,7 @@ export const BRIGHT_LOOK: Look = {
 }
 
 const B = (text: string): Line => ({ speaker: "Bright", text })
+const list = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`)
 
 /** Shouted from the camp once you've wandered a bit (shown on screen, not a conversation). */
 export const BRIGHT_CALL = "Hey! Over here! Follow the lanterns!"
@@ -44,12 +45,18 @@ export const FIRST_MEETING: Line[] = [
 /** What Bright says when you talk to him again. */
 export function brightAgain(p: ValleyProgress): Line[] {
     const done = p.cleared.length
-    if (p.gateOpen)
+    if (p.testPassed)
         return [
-            B("We actually did it. Years I've been looking at that thing."),
-            B("Go and see the Clearing: everyone who's made it this far meets there."),
-            B("Before you climb any higher, though, I'll want to see what you've learned. My own Test. I'm still writing it, so enjoy the view for now."),
+            B("Look at you. Passed my Test, first one I've given in years."),
+            B("The stair's yours. Floor 2 isn't open yet, mind: the builders are still up there. Stay a while, meet people. The Clearing's the place for it."),
         ]
+    if (p.gateOpen && p.service.length) {
+        const places = p.service.map((z) => FIRST_LIGHT_ZONES.find((x) => x.id === z)!.name)
+        return [
+            B(`You're in my Service for now. Nothing shameful about it: I was in it for years.`),
+            B(`Go and help out at ${list(places)}. Play any challenge there, and come back when you're done. Your notes (J) mark where.`),
+        ]
+    }
     if (done === 0 && p.visited.length === 0)
         return [B("Start anywhere a pad glows. The Lantern Road's a good first stop: follow the path west from here.")]
     if (done === 0)
@@ -66,6 +73,19 @@ export function glitchNotYet(g: GlitchDef): Line[] {
     const place = FIRST_LIGHT_ZONES.find((z) => z.id === g.weakness)!.name
     return [B(`Whoa, careful: that's a ${g.name}. ${g.flavor}`), B(`You'll know how to beat it once ${place} is in order. Come back then.`)]
 }
+
+/** In the Clearing, the first time: Bright's Test. */
+export const TEST_FIRST: Line[] = [
+    B("We actually did it. Years I've been looking at that thing."),
+    B("Now, before I send anyone up that stair, I ask them one thing from every place in the valley. Nine tasks, a bit harder than before."),
+    B("No hints from me this time. You can slip four times; a fifth and we stop for today, and you help me out in the valley for a bit. Ready?"),
+]
+
+/** In the Clearing, after Service: a retake. */
+export const TEST_AGAIN: Line[] = [
+    B("Practised? Good. I'll know if you didn't."),
+    B("Same deal, different tasks: nine of them, no hints, five slips. Ready?"),
+]
 
 /** At the gate with the valley in order, before the fight. */
 export const GATE_READY: Line[] = [

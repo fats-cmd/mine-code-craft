@@ -28,11 +28,15 @@ export default function ZoneTrial({ zone, onClose }: { zone: ZoneId; onClose: ()
 
     const pass = () => {
         dispatch({ type: "solve", level: level.id })
+        // Bright's Service: practising a place you slipped on in his Test counts
+        dispatch({ type: "serve", id: zone })
         if (levels.every((l) => l.id === level.id || progress.solved.includes(l.id))) dispatch({ type: "clear", id: zone })
         setPassed(true)
     }
 
     const allDone = progress.cleared.includes(zone)
+    // whether you came here for Bright's Service (passing clears it, so remember it from the start)
+    const [serving] = useState(() => progress.service.includes(zone))
     return (
         <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
             <div role="dialog" aria-label={def.name} className="flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-slate-900 text-slate-100 ring-1 ring-amber-300/40">
@@ -75,7 +79,13 @@ export default function ZoneTrial({ zone, onClose }: { zone: ZoneId; onClose: ()
                 {passed && (
                     <footer className="flex items-center gap-3 border-t border-white/10 px-5 py-3">
                         <span className="text-sm text-amber-200">
-                            {last || allDone ? `${def.name} is in order. The Tangle at the gate just loosened a little.` : "Nicely done."}
+                            {serving
+                                ? progress.service.length
+                                    ? `Practised. ${progress.service.length} more ${progress.service.length === 1 ? "place" : "places"} in Bright's Service.`
+                                    : "Practised. Bright's Service is done: go and find him in the Clearing."
+                                : last || allDone
+                                  ? `${def.name} is in order. The Tangle at the gate just loosened a little.`
+                                  : "Nicely done."}
                         </span>
                         {last ? (
                             <button autoFocus onClick={onClose} className="ml-auto rounded-md bg-amber-400 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-300">

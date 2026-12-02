@@ -67,7 +67,7 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
         onMiss?.()
         const n = misses + 1
         setMisses(n)
-        setNote({ tone: "bad", text: n >= 2 ? `${text} Bright: "${level.hint}"` : text })
+        setNote({ tone: "bad", text: n >= 2 && level.hint ? `${text} Bright: "${level.hint}"` : text })
     }
 
     const go = () => {

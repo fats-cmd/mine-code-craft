@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cardCount, explain, opsUsed, parseProgram, run, succeeded, type Card, type Layout } from './cardbot.ts'
-import { CARDBOT_LEVELS, CARDBOT_ZONES, GLITCH_LEVELS, TANGLE_LEVELS, levelById } from './levels.ts'
+import { CARDBOT_LEVELS, CARDBOT_ZONES, GLITCH_LEVELS, TANGLE_LEVELS, TEST_LEVELS, levelById } from './levels.ts'
 import { HIDDEN_LAYOUTS } from './hidden.ts'
 
 const s = (): Card => ({ op: 'step' })
@@ -9,6 +9,8 @@ const R = (): Card => ({ op: 'right' })
 const steps = (n: number) => Array.from({ length: n }, s)
 const rep = (times: number, body: Card[]): Card => ({ op: 'repeat', times, body })
 const iff = (cond: 'tree-ahead' | 'water-ahead', then: Card[], els: Card[] = []): Card => ({ op: 'if', cond, then, else: els })
+/** At a fork: tree, turn left; otherwise water, turn right; otherwise straight on. */
+const fork = (): Card => iff('tree-ahead', [L()], [iff('water-ahead', [R()])])
 
 /** A known-good solution per level: it must pass the visible layout and every hidden one. */
 const trip = [{ op: 'pick' }, R(), s(), { op: 'drop' }, L(), s(), L(), s(), R()] as Card[]
@@ -28,6 +30,10 @@ const SOLUTIONS: Record<string, Card[]> = {
   'glitch-fork-1': [s(), iff('water-ahead', [R()]), s(), s()],
   'glitch-loop-1': [rep(7, [s()])],
   'glitch-loop-2': [{ op: 'until', cond: 'at-home', body: [s()] }],
+  'test-lantern-a': [...steps(3), R(), ...steps(2), L(), ...steps(3)],
+  'test-lantern-b': [...steps(2), L(), ...steps(2), R(), ...steps(2), R(), s(), L(), s()],
+  'test-woods': [...steps(2), fork(), ...steps(2), fork(), ...steps(2)],
+  'test-mill': [rep(5, [s(), L(), s(), R()])],
   'tangle-road-2': [
     { op: 'until', cond: 'at-home', body: [{ op: 'if', cond: 'clear-ahead', then: [s()], else: [L(), iff('tree-ahead', [R(), R()])] }] },
   ],
@@ -38,11 +44,11 @@ const layoutsOf = (id: string): Layout[] => [levelById(id)!.layout, ...(HIDDEN_L
 describe('card bot levels', () => {
   it('cover the three card-bot places', () => {
     expect([...CARDBOT_ZONES].sort()).toEqual(['forking-woods', 'lantern-road', 'the-mill'])
-    const all = [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS]
+    const all = [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS, ...TEST_LEVELS]
     expect(new Set(all.map((l) => l.id)).size).toBe(all.length)
   })
 
-  for (const level of [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS]) {
+  for (const level of [...CARDBOT_LEVELS, ...GLITCH_LEVELS, ...TANGLE_LEVELS, ...TEST_LEVELS]) {
     it(`${level.id}: the reference solution works on every layout, within the rules`, () => {
       const program = SOLUTIONS[level.id]
       expect(program, 'a reference solution').toBeDefined()
@@ -61,6 +67,17 @@ describe('card bot levels', () => {
       }
     })
   }
+
+  it("Bright's Test: the Fix starts broken, the woods need both checks, the stairs need the loop", () => {
+    const fix = levelById('test-lantern-a')!
+    expect(run(fix.starter!, fix.layout, 'home').outcome.kind).not.toBe('home')
+    // only checking for trees fails a night with water
+    const treesOnly = [...steps(2), iff('tree-ahead', [L()]), ...steps(2), iff('tree-ahead', [L()]), ...steps(2)]
+    expect(layoutsOf('test-woods').some((l) => run(treesOnly, l, 'home').outcome.kind !== 'home')).toBe(true)
+    expect(HIDDEN_LAYOUTS['test-woods'].length).toBe(8)
+    const stairs = levelById('test-mill')!
+    expect(cardCount(Array.from({ length: 5 }, () => [s(), L(), s(), R()]).flat())).toBeGreaterThan(stairs.maxCards!)
+  })
 
   it('the Fix level starts broken: its cards walk into the river', () => {
     const level = levelById('lantern-3')!

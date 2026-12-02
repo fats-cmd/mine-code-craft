@@ -36,6 +36,10 @@ export interface ValleyState {
     openTangle: () => void
     /** End the Tangle fight; won opens the gate. */
     closeTangle: (won: boolean) => void
+    /** Whether Bright's Test is open. */
+    test: boolean
+    openTest: () => void
+    closeTest: () => void
 }
 
 export const ValleyContext = createContext<ValleyState | null>(null)
