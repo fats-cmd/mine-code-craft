@@ -9,7 +9,7 @@ import {
     type RapierCollider,
     type RapierRigidBody,
 } from "@react-three/rapier"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Vector3, type Group } from "three"
 import {
     CAPSULE_HALF_HEIGHT,
@@ -18,8 +18,8 @@ import {
     MOVE_SEND_HZ,
     Msg,
     RUN_SPEED,
-    SPAWN,
     WALK_SPEED,
+    checkpointSpawn,
     clampDt,
     dampAngle,
     headingOf,
@@ -27,6 +27,7 @@ import {
     verticalMove,
     type CorrectionMessage,
     type MoveMessage,
+    type RespawnMessage,
     type Vec3,
 } from "@mcc/shared"
 import VoxelAvatar, { type AvatarMotion } from "./VoxelAvatar"
@@ -58,7 +59,9 @@ const DEG = Math.PI / 180
 export default function Player() {
     const { world, rapier } = useRapier()
     const camera = useThree((st) => st.camera)
-    const { playerPosRef, inputBlockedRef, teleportRef } = useFloor()
+    const { playerPosRef, inputBlockedRef, teleportRef, checkpointRef, startCheckpoint } = useFloor()
+    // Where you start: the checkpoint you entered with (offline, nobody else spawns you).
+    const [start] = useState(() => checkpointSpawn(startCheckpoint))
     const [, getKeys] = useKeyboardControls<Control>()
     const look = useMouseLook()
     const { room, self, lastSaid } = useBaseNet()
@@ -81,7 +84,7 @@ export default function Player() {
     const heading = useRef({ x: 0, z: 0 })
     const desired = useRef({ x: 0, y: 0, z: 0 })
     const target = useRef({ x: 0, y: 0, z: 0 })
-    const prevPos = useRef<{ x: number; y: number; z: number }>({ x: SPAWN.x, y: SPAWN.y, z: SPAWN.z })
+    const prevPos = useRef<{ x: number; y: number; z: number }>({ x: start.x, y: start.y, z: start.z })
     const camTarget = useRef(new Vector3())
     const camDistance = useRef(CAMERA_DISTANCE)
     const ray = useRef<InstanceType<typeof rapier.Ray> | null>(null)
@@ -172,12 +175,14 @@ export default function Player() {
             correction.current = null
             vy.current = 0
         } else if (t.y < FALL_LIMIT) {
-            t.x = SPAWN.x
-            t.y = SPAWN.y
-            t.z = SPAWN.z
+            const checkpoint = checkpointRef.current
+            const back = checkpointSpawn(checkpoint)
+            t.x = back.x
+            t.y = back.y
+            t.z = back.z
             vy.current = 0
-            room?.send(Msg.respawn)
-            lastSent.current = { ...SPAWN, rotY: lastSent.current?.rotY ?? 0 }
+            room?.send(Msg.respawn, { checkpoint } satisfies RespawnMessage)
+            lastSent.current = { ...back, rotY: lastSent.current?.rotY ?? 0 }
         }
         rb.setNextKinematicTranslation(t)
     })
@@ -250,7 +255,7 @@ export default function Player() {
             ref={body}
             type="kinematicPosition"
             colliders={false}
-            position={[SPAWN.x, SPAWN.y, SPAWN.z]}
+            position={[start.x, start.y, start.z]}
             enabledRotations={[false, false, false]}
         >
             <CapsuleCollider ref={collider} args={[CAPSULE_HALF_HEIGHT, CAPSULE_RADIUS]} />

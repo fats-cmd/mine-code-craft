@@ -3,6 +3,7 @@ import { FIRST_LIGHT_ZONES, TEST_INTEGRITY, testTasks, valleyLevel, type ZoneId 
 import { useValley } from "../valley/ValleyContext"
 import LevelPanel from "./LevelPanel"
 import PuzzlePanel from "../puzzles/PuzzlePanel"
+import { sfx } from "../audio/sfx"
 
 // Bright's Test (Floor 1 doc §6): one task from every place in the valley,
 // harder than the places, and no hints. A wrong answer costs 1 Integrity.
@@ -55,6 +56,7 @@ export default function BrightsTest() {
             return setPhase("solved")
         }
         dispatch({ type: "testResult", passed: true, slipped: slippedRef.current })
+        sfx("fanfare")
         setBright("That's it. That's all nine.")
         setPhase("passed")
     }
@@ -70,6 +72,7 @@ export default function BrightsTest() {
         setIntegrity(left)
         if (left > 0) return setBright(STEADY[(TEST_INTEGRITY - left - 1) % STEADY.length])
         dispatch({ type: "testResult", passed: false, slipped: slippedRef.current })
+        sfx("fail")
         setBright("That's enough for today.")
         setPhase("failed")
     }

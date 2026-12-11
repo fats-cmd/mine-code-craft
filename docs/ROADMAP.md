@@ -80,8 +80,8 @@ Guide: [`design/CHARACTERS.md`](./design/CHARACTERS.md).
 
      Each is shared rules plus a toy, graded by `PuzzleRoom`. All nine places are playable.
   4. Glitches ✅ and the Tangle's design ✅. Five designed Glitches roam the valley, three of them fightable now; the Tangle loses a tendril per place. The Tangle fight ✅: three knots made of the valley's own puzzles, with 5 Integrity, and a knockout restarts only the current knot. Winning opens the gate. Bright's Test ✅: nine harder tasks, one per place, no hints, 5 Integrity. A fail puts the places you slipped on into Bright's Service; a pass frees you to climb (Floor 2 is to come).
-  5. The Clearing as lobby and checkpoint (folds in M4c).
-  6. Art and sound, including Bright's likeness.
+  5. The Clearing ✅ as lobby and checkpoint: you come back there once the gate is open, nameplates show who passed Bright's Test or is in his Service, and the stair's seal opens on a pass. Climbing it is the floor's ending ("Floor cleared", what you know now, Bright's farewell). Floor-scoped rooms (M4c) aren't needed while there's one floor. Progress stays in the browser until accounts.
+  6. Art and sound: sound ✅ as a synthesized placeholder (`audio/sfx.ts`, M to mute). Art and Bright's likeness wait on the owner's art direction.
 
   **Done when:** someone who has never programmed finishes Floor 1 without help and wants Floor 2.
 

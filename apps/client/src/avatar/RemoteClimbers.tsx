@@ -56,8 +56,16 @@ function RemoteClimber({ entry }: { entry: RosterEntry }) {
             <VoxelAvatar look={entry.look} motion={motion} />
             {said && <SpeechBubble key={said.at} line={said} height={2.6} />}
             <Html position={[0, 2.2, 0]} center zIndexRange={[10, 0]}>
-                <div className="pointer-events-none whitespace-nowrap rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-white">
-                    {entry.name}
+                <div className="pointer-events-none flex flex-col items-center whitespace-nowrap rounded bg-black/60 px-2 py-0.5 font-mono text-xs text-white">
+                    <span>
+                        {entry.standing === "passed" && <span className="text-amber-300">★ </span>}
+                        {entry.name}
+                    </span>
+                    {entry.standing && (
+                        <span className={`text-[10px] ${entry.standing === "passed" ? "text-amber-300" : "text-slate-300"}`}>
+                            {entry.standing === "passed" ? "passed Bright's Test" : "in Bright's Service"}
+                        </span>
+                    )}
                 </div>
             </Html>
         </group>

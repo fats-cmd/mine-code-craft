@@ -9,8 +9,13 @@ import {
   FIRST_LIGHT_ZONES,
   THE_CLEARING,
   WAKING_GLADE,
+  THE_STAIR,
   inClearing,
   initialValley,
+  onStairTop,
+  valleyCheckpoint,
+  valleyStanding,
+  valleyXp,
   parseValley,
   placeAt,
   valleyReducer,
@@ -18,7 +23,7 @@ import {
   zoneOpen,
 } from './firstLight.ts'
 import { TESTING_FLOOR_BOUNDS } from './testingFloor.ts'
-import { BASE_BOUNDS, SPAWN } from '../protocol.ts'
+import { BASE_BOUNDS, CLEARING_SPAWN, SPAWN, checkpointSpawn, spawnPoint } from '../protocol.ts'
 
 const inside = ([x, z]: [number, number]) =>
   x > FIRST_LIGHT_BOUNDS.minX && x < FIRST_LIGHT_BOUNDS.maxX && z > FIRST_LIGHT_BOUNDS.minZ && z < FIRST_LIGHT_BOUNDS.maxZ
@@ -121,6 +126,46 @@ describe('valley progress', () => {
     expect(inClearing(at[0], at[1])).toBe(true)
   })
 
+  it('starts the clock once, and finishes the floor only after the Test, once', () => {
+    const woke = valleyReducer(initialValley(), { type: 'start', at: 1000 })
+    expect(woke.startedAt).toBe(1000)
+    expect(valleyReducer(woke, { type: 'start', at: 5000 }).startedAt).toBe(1000)
+    expect(valleyReducer(initialValley(), { type: 'start', at: Number.NaN }).startedAt).toBe(0)
+    // the stair is sealed before the Test
+    expect(valleyReducer(woke, { type: 'finish', at: 9000 }).finishedAt).toBe(0)
+    const passed = valleyReducer({ ...woke, gateOpen: true }, { type: 'testResult', passed: true, slipped: [] })
+    const done = valleyReducer(passed, { type: 'finish', at: 9000 })
+    expect(done.finishedAt).toBe(9000)
+    expect(valleyReducer(done, { type: 'finish', at: 12000 }).finishedAt).toBe(9000)
+  })
+
+  it('checkpoint, standing and XP follow progress', () => {
+    const all = FIRST_LIGHT_ZONES.map((z) => z.id)
+    expect(valleyCheckpoint(initialValley())).toBe('glade')
+    expect(valleyCheckpoint({ ...initialValley(), gateOpen: true })).toBe('clearing')
+    expect(valleyStanding(initialValley())).toBe('')
+    expect(valleyStanding({ ...initialValley(), service: ['the-mill'] })).toBe('service')
+    expect(valleyStanding({ ...initialValley(), testPassed: true })).toBe('passed')
+    expect(valleyXp(initialValley())).toBe(0)
+    expect(valleyXp({ ...initialValley(), cleared: all })).toBe(FIRST_LIGHT_ZONES.reduce((n, z) => n + z.xp, 0))
+  })
+
+  it('spawns returning Climbers in the Clearing, clear of the gate, and the stair top is inside it', () => {
+    expect(checkpointSpawn('glade')).toBe(SPAWN)
+    expect(checkpointSpawn('clearing')).toBe(CLEARING_SPAWN)
+    for (const u of [0, 0.25, 0.5, 0.75]) {
+      const p = spawnPoint(u, 'clearing')
+      expect(inClearing(p.x, p.z)).toBe(true)
+      expect(p.z).toBeLessThan(FIRST_LIGHT_GATE[1] - 8)
+    }
+    expect(onStairTop(0, THE_STAIR.landing, -194)).toBe(true)
+    expect(inClearing(0, -194.5)).toBe(true)
+    // the foot of the stair and ground level behind the steps aren't the top
+    expect(onStairTop(0, 0, -186)).toBe(false)
+    expect(onStairTop(0, 0, -194)).toBe(false)
+    expect(onStairTop(6, THE_STAIR.landing, -194)).toBe(false)
+  })
+
   it('parses saved progress leniently', () => {
     expect(parseValley(null)).toEqual(initialValley())
     expect(parseValley({ metBright: true, visited: ['log-jam', 'nope', 'log-jam'], gateOpen: 'yes', testAttempts: -2, service: ['the-mill', 7] })).toEqual({
@@ -129,6 +174,9 @@ describe('valley progress', () => {
       visited: ['log-jam'],
       service: ['the-mill'],
     })
+    // a finish without a pass is dropped; times must be real
+    expect(parseValley({ startedAt: 5, finishedAt: 9 })).toEqual({ ...initialValley(), startedAt: 5 })
+    expect(parseValley({ testPassed: true, startedAt: 'soon', finishedAt: 9 })).toEqual({ ...initialValley(), testPassed: true, finishedAt: 9 })
   })
 })
 

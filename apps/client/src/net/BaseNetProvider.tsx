@@ -6,6 +6,7 @@ import {
     Msg,
     SnapshotBuffer,
     parseLook,
+    parseStanding,
     type ChatLine,
     type ChatSend,
     type ClimberView,
@@ -67,7 +68,7 @@ export function BaseNetProvider({ join, children }: { join: JoinOptions; childre
                     const c = value as ClimberView
                     const id = key as string
                     // Copy out of the schema instance: React state must not alias live synced objects.
-                    const entry = { id, name: c.name, look: parseLook({ ...c.look }) }
+                    const entry = { id, name: c.name, look: parseLook({ ...c.look }), standing: parseStanding(c.standing) }
                     if (id === r.sessionId) {
                         setSelf({ ...entry, spawn: { x: c.x, y: c.y, z: c.z } })
                         return
@@ -90,12 +91,19 @@ export function BaseNetProvider({ join, children }: { join: JoinOptions; childre
                 // 20 Hz moves that drift against them: some patches carry no new pose,
                 // and the avatar stutters.
                 const lastT = new Map<string, number>()
+                // Standing changes rarely (passing the Test): update the roster only when it does.
+                const lastStanding = new Map<string, string>()
                 r.onStateChange((state: BaseStateView) => {
                     const now = state.serverTime
                     if (!(now > 0)) return
                     clock.addSample(performance.now(), now)
                     settled = true
                     state.climbers.forEach((c, id) => {
+                        if (id !== r.sessionId && lastStanding.has(id) && lastStanding.get(id) !== c.standing) {
+                            const standing = parseStanding(c.standing)
+                            setOthers((prev) => prev.map((o) => (o.id === id ? { ...o, standing } : o)))
+                        }
+                        lastStanding.set(id, c.standing)
                         const buffer = buffers.get(id)
                         if (!buffer || !(c.t > 0) || lastT.get(id) === c.t) return
                         lastT.set(id, c.t)

@@ -1,18 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
-import { initialValley, parseValley, valleyReducer, type ZoneId } from "@mcc/shared"
+import { Msg, valleyCheckpoint, valleyReducer, valleyStanding, type ZoneId } from "@mcc/shared"
+import { useBaseNet } from "../net/BaseNet"
+import { VALLEY_KEY, loadValley } from "./storage"
 import { useFloor } from "../floor/FloorContext"
 import type { Line } from "./bright"
 import { ValleyContext, sameTarget, type ValleyState, type ValleyTarget } from "./ValleyContext"
-
-const KEY = "mcc.firstlight.v1"
-
-function load() {
-    try {
-        return parseValley(JSON.parse(localStorage.getItem(KEY) ?? "null"))
-    } catch {
-        return initialValley()
-    }
-}
+import { sfx } from "../audio/sfx"
 
 /**
  * First Light's game state. For guests it lives in this browser, like the
@@ -20,8 +13,9 @@ function load() {
  * and player position it shares.
  */
 export function ValleyProvider({ children }: { children: ReactNode }) {
-    const { inputBlockedRef } = useFloor()
-    const [progress, dispatch] = useReducer(valleyReducer, undefined, load)
+    const { inputBlockedRef, checkpointRef } = useFloor()
+    const { room } = useBaseNet()
+    const [progress, dispatch] = useReducer(valleyReducer, undefined, loadValley)
     const [place, setPlaceState] = useState("The Waking Glade")
     const [nearby, setNearbyState] = useState<ValleyTarget | null>(null)
     const [dialogue, setDialogue] = useState<Line[] | null>(null)
@@ -31,21 +25,39 @@ export function ValleyProvider({ children }: { children: ReactNode }) {
     const [beatenGlitches, setBeaten] = useState<string[]>([])
     const [tangle, setTangle] = useState(false)
     const [test, setTest] = useState(false)
+    const [ending, setEnding] = useState(false)
 
     useEffect(() => {
         try {
-            localStorage.setItem(KEY, JSON.stringify(progress))
+            localStorage.setItem(VALLEY_KEY, JSON.stringify(progress))
         } catch {
             // storage unavailable: progress lasts for this visit only
         }
     }, [progress])
 
+    // The clock starts the first time you wake in the valley.
+    useEffect(() => {
+        if (!progress.startedAt) dispatch({ type: "start", at: Date.now() })
+    }, [progress.startedAt])
+
+    // Once the gate is open, a fall brings you back to the Clearing, not the Glade.
+    const checkpoint = valleyCheckpoint(progress)
+    useEffect(() => {
+        checkpointRef.current = checkpoint
+    }, [checkpoint, checkpointRef])
+
+    // Your nameplate in the Clearing: sent on joining, and again whenever it changes.
+    const standing = valleyStanding(progress)
+    useEffect(() => {
+        room?.send(Msg.standing, { standing })
+    }, [room, standing])
+
     // Conversations and cards hold the avatar still and free the mouse.
     useEffect(() => {
-        const open = dialogue !== null || card !== null || trial !== null || fight !== null || tangle || test
+        const open = dialogue !== null || card !== null || trial !== null || fight !== null || tangle || test || ending
         inputBlockedRef.current = open
         if (open && document.pointerLockElement) document.exitPointerLock()
-    }, [dialogue, card, trial, fight, tangle, test, inputBlockedRef])
+    }, [dialogue, card, trial, fight, tangle, test, ending, inputBlockedRef])
 
     const setPlace = useCallback((p: string) => setPlaceState((prev) => (prev === p ? prev : p)), [])
     const setNearby = useCallback((t: ValleyTarget | null) => setNearbyState((prev) => (sameTarget(prev, t) ? prev : t)), [])
@@ -78,9 +90,17 @@ export function ValleyProvider({ children }: { children: ReactNode }) {
     const openTest = useCallback(() => setTest(true), [])
     const closeTest = useCallback(() => setTest(false), [])
 
+    // The first climb marks the floor done; the ending shows again whenever you go back up.
+    const openEnding = useCallback(() => {
+        dispatch({ type: "finish", at: Date.now() })
+        sfx("fanfare")
+        setEnding(true)
+    }, [])
+    const closeEnding = useCallback(() => setEnding(false), [])
+
     const value = useMemo<ValleyState>(
-        () => ({ progress, dispatch, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle, test, openTest, closeTest }),
-        [progress, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle, test, openTest, closeTest],
+        () => ({ progress, dispatch, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle, test, openTest, closeTest, ending, openEnding, closeEnding }),
+        [progress, place, setPlace, nearby, setNearby, dialogue, say, endDialogue, card, openCard, closeCard, trial, openTrial, closeTrial, fight, openFight, closeFight, beatenGlitches, tangle, openTangle, closeTangle, test, openTest, closeTest, ending, openEnding, closeEnding],
     )
     return <ValleyContext.Provider value={value}>{children}</ValleyContext.Provider>
 }

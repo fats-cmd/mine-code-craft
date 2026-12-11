@@ -3,6 +3,8 @@
 // When sign-in arrives (M2 auth), the server takes these from the verified
 // profile instead of join options; the rules themselves stay.
 
+import type { Checkpoint, Standing } from './floors/firstLight.ts'
+
 export const HAIR = ['none', 'spiky', 'bun', 'mohawk', 'messy', 'long', 'buzz', 'flame'] as const
 export const HEADWEAR = ['none', 'cap', 'beanie', 'headband', 'crown'] as const
 export const VISOR = ['eyes', 'band', 'goggles', 'shades'] as const
@@ -199,4 +201,8 @@ export function uniqueName(name: string, taken: Iterable<string>): string {
 export interface JoinOptions {
   name: string
   look: Look
+  /** Where to spawn: the Clearing once the gate is open. Guests' progress is in their browser, so this is trusted like it. */
+  checkpoint?: Checkpoint
+  /** Nameplate standing on the floor. */
+  standing?: Standing
 }

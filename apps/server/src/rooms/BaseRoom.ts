@@ -4,16 +4,19 @@ import {
   Msg,
   PATCH_RATE_MS,
   RateLimiter,
-  SPAWN,
   checkName,
+  checkpointSpawn,
   clampToBase,
   cleanChat,
   parseLook,
+  parseCheckpoint,
   parseMove,
+  parseStanding,
   spawnPoint,
   uniqueName,
   validateMove,
   type ChatLine,
+  type Checkpoint,
   type CorrectionMessage,
   type Vec3,
 } from '@mcc/shared'
@@ -30,6 +33,8 @@ export class BaseRoom extends Room<{ state: BaseState }> {
   /** Last accepted position and when it was accepted, per session. */
   private lastMove = new Map<string, { pos: Vec3; at: number }>()
   private chatLimit = new Map<string, RateLimiter>()
+  /** Where each Climber comes back to after a fall. */
+  private checkpoint = new Map<string, Checkpoint>()
 
   messages = {
     [Msg.move]: (client: Client, raw: unknown) => {
@@ -52,13 +57,21 @@ export class BaseRoom extends Room<{ state: BaseState }> {
       climber.t = now
     },
 
-    // Falling off the world: the server moves you, so it is never a teleport.
-    [Msg.respawn]: (client: Client) => {
+    // Falling off the world: the server moves you back to your checkpoint, so it is never a teleport.
+    // The checkpoint only moves forward (the Glade, then the Clearing once the gate is open).
+    [Msg.respawn]: (client: Client, raw: unknown) => {
       const climber = this.state.climbers.get(client.sessionId)
       if (!climber) return
+      if (parseCheckpoint((raw as { checkpoint?: unknown } | null)?.checkpoint) === 'clearing') this.checkpoint.set(client.sessionId, 'clearing')
+      const at = { ...checkpointSpawn(this.checkpoint.get(client.sessionId)) }
       const now = Date.now()
-      Object.assign(climber, SPAWN, { t: now })
-      this.lastMove.set(client.sessionId, { pos: { ...SPAWN }, at: now })
+      Object.assign(climber, at, { t: now })
+      this.lastMove.set(client.sessionId, { pos: at, at: now })
+    },
+
+    [Msg.standing]: (client: Client, raw: unknown) => {
+      const climber = this.state.climbers.get(client.sessionId)
+      if (climber) climber.standing = parseStanding((raw as { standing?: unknown } | null)?.standing)
     },
 
     // Dev tool (?debug teleports). Off unless the server was started with DEV_TELEPORT=1,
@@ -91,7 +104,7 @@ export class BaseRoom extends Room<{ state: BaseState }> {
    * default. With sign-in, these come from the verified profile instead.
    */
   onJoin(client: Client, options?: unknown) {
-    const opts = (options ?? {}) as { name?: unknown; look?: unknown }
+    const opts = (options ?? {}) as { name?: unknown; look?: unknown; checkpoint?: unknown; standing?: unknown }
     const checked = checkName(opts.name)
     const wanted = checked.ok ? checked.name : `Climber-${client.sessionId.slice(0, 4)}`
     const taken = [...this.state.climbers.values()].map((c) => c.name)
@@ -99,7 +112,11 @@ export class BaseRoom extends Room<{ state: BaseState }> {
     const climber = new Climber()
     climber.name = uniqueName(wanted, taken)
     climber.look = Object.assign(new LookState(), parseLook(opts.look))
-    const spawn = spawnPoint(Math.random())
+    climber.standing = parseStanding(opts.standing)
+    // Guests keep progress in their browser, so the checkpoint is taken on trust, like the rest of it.
+    const checkpoint = parseCheckpoint(opts.checkpoint)
+    this.checkpoint.set(client.sessionId, checkpoint)
+    const spawn = spawnPoint(Math.random(), checkpoint)
     Object.assign(climber, spawn, { t: Date.now() })
     this.state.climbers.set(client.sessionId, climber)
     this.lastMove.set(client.sessionId, { pos: spawn, at: Date.now() })
@@ -112,6 +129,7 @@ export class BaseRoom extends Room<{ state: BaseState }> {
     this.state.climbers.delete(client.sessionId)
     this.lastMove.delete(client.sessionId)
     this.chatLimit.delete(client.sessionId)
+    this.checkpoint.delete(client.sessionId)
   }
 
   onBeforePatch(state: BaseState) {

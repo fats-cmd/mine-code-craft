@@ -2,7 +2,7 @@
 
 import type { Look } from './identity.ts'
 import { CENTER_TO_FEET } from './movement.ts'
-import { FIRST_LIGHT_BOUNDS } from './floors/firstLight.ts'
+import { FIRST_LIGHT_BOUNDS, type Checkpoint, type Standing } from './floors/firstLight.ts'
 
 export const BASE_ROOM = 'base'
 /** Default Base Instance size. Override on the server with BASE_MAX_CLIENTS. */
@@ -30,13 +30,20 @@ export const SPAWN = { x: 0, y: CENTER_TO_FEET + 0.5, z: 4 } as const
  * Keep it under half the doorway width (2 m) so holding W from spawn walks you through the first door. */
 export const SPAWN_RING_RADIUS = 1.5
 
+/** Floor 1's checkpoint: the Clearing, just inside the gate, between two lanterns so the camera behind you is clear. */
+export const CLEARING_SPAWN = { x: 4, y: SPAWN.y, z: -177 } as const
+
+/** The centre of a checkpoint's spawn ring. */
+export const checkpointSpawn = (cp: Checkpoint = 'glade') => (cp === 'clearing' ? CLEARING_SPAWN : SPAWN)
+
 /** Spawn position for a joiner, from a value in [0, 1) (the server passes Math.random()). */
-export function spawnPoint(u: number): { x: number; y: number; z: number } {
+export function spawnPoint(u: number, cp: Checkpoint = 'glade'): { x: number; y: number; z: number } {
   const angle = u * Math.PI * 2
+  const c = checkpointSpawn(cp)
   return {
-    x: SPAWN.x + Math.cos(angle) * SPAWN_RING_RADIUS,
-    y: SPAWN.y,
-    z: SPAWN.z + Math.sin(angle) * SPAWN_RING_RADIUS,
+    x: c.x + Math.cos(angle) * SPAWN_RING_RADIUS,
+    y: c.y,
+    z: c.z + Math.sin(angle) * SPAWN_RING_RADIUS,
   }
 }
 
@@ -59,6 +66,8 @@ export const Msg = {
   respawn: 'respawn',
   correction: 'correction',
   chat: 'chat',
+  /** client → server: my standing changed (passed Bright's Test, in his Service). */
+  standing: 'standing',
   /** Dev only: the server honours it only when started with DEV_TELEPORT=1. */
   teleport: 'teleport',
 } as const
@@ -76,6 +85,13 @@ export interface ClimberView {
   /** Server time (ms) the pose above was accepted. Changes only when the pose does. */
   t: number
   status: ClimberStatus
+  /** Floor standing for the nameplate: '' | 'service' | 'passed'. */
+  standing: Standing
+}
+
+/** client → server with Msg.respawn: where to come back (the server re-checks the value). */
+export interface RespawnMessage {
+  checkpoint?: Checkpoint
 }
 
 /** Parse untrusted input into a MoveMessage, or null if it isn't one. */

@@ -83,7 +83,10 @@ Use these words in code, issues, commits and docs. If you need a concept that is
 | **Glitch** | A small creature broken loose from the Tangle, roaming Floor 1's paths; beaten with a short card-bot puzzle once the place that teaches its weakness is in order. Five kinds: **Skitterstep**, **Forkfang**, **Loopling**, **Flickerwisp**, **Jumbleback**. |
 | **Spark** | One of three tries in a Glitch fight; a miss costs one, and losing all three lets the Glitch get away. |
 | **Card bot** | Floor 1's lantern-bot, programmed with cards (step, turn, if, repeat): the Machine family for beginners. |
-| **The Clearing** | Floor 1's Hall: the lobby and checkpoint beyond the gate. |
+| **The Clearing** | Floor 1's Hall: the lobby and checkpoint beyond the gate. Once the gate is open you come back here, and the stair at its back leads up. |
+| **Checkpoint** | Where a Climber comes back to on joining or after a fall: the Waking Glade, then the Clearing once the gate is open. |
+| **Standing** | What a Climber's nameplate says in a Hall: passed the floor's Lord's Test, in Service, or nothing yet. |
+| **The seal** | The light filling the arch at the top of the Clearing's stair: shut until you pass Bright's Test. Climbing past it ends Floor 1. |
 
 ## The Lords
 
