@@ -15,13 +15,15 @@
     "dev:client": "npm run dev -w @mcc/client",
     "dev:server": "npm run dev -w @mcc/server",
     "model": "npm run model -w @mcc/client --",
-    "content": "python3 content/build/build.py"
+    "content": "python3 content/build/build.py",
+    "playtest": "tsx scripts/playtest.ts"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
-    "concurrently": "^10.0.6"
+    "concurrently": "^10.0.6",
+    "playwright": "1.63.0"
   },
   "overrides": {
     "sharp": "^0.35.5",

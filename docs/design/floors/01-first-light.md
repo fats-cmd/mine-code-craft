@@ -201,6 +201,8 @@ New:
      - It's a stand-in until the art and sound pass picks a real palette.
    - **Art:** waits on the owner's pick of an art direction. Until then the ADRs and the hand-made MagicaVoxel rule stand. Bright's likeness also needs reference photos he approves.
 
+**Testing it fast (2026-12-11):** the `?debug` panel has "jump to" presets for every stage of the floor. Dev builds add Solve and Miss buttons to every challenge, and `npm run playtest` plays the whole floor in a browser (ARCHITECTURE §10).
+
 **Done when:** someone who has never programmed finishes Floor 1 without help, can explain an algorithm, a loop and why sorted data searches faster, and wants to see Floor 2.
 
 ## 11. Open questions

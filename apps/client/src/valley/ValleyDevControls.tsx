@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { button, useControls } from "leva"
-import { BRIGHT_CAMP, BRIGHT_IN_CLEARING, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, GLITCHES, SPAWN } from "@mcc/shared"
+import { BRIGHT_CAMP, BRIGHT_IN_CLEARING, FIRST_LIGHT_GATE, FIRST_LIGHT_ZONES, GLITCHES, SPAWN, VALLEY_PRESETS, type ValleyPreset } from "@mcc/shared"
+import type { V3 } from "../floor/layout"
 import { useFloor } from "../floor/FloorContext"
 import { useValley } from "./ValleyContext"
 
@@ -9,9 +10,35 @@ import { useValley } from "./ValleyContext"
  * checked without walking there. Online, the server must run with
  * --dev-teleport (npm run dev does) or it will correct you back.
  */
+const ferry = FIRST_LIGHT_ZONES.find((z) => z.id === "ferry-stones")!.pad
+
+/** Where each preset leaves you standing. */
+const PRESET_SPOT: Record<NonNullable<ValleyPreset["at"]>, V3> = {
+    camp: [BRIGHT_CAMP[0] + 2, 2, BRIGHT_CAMP[1] + 3],
+    gate: [FIRST_LIGHT_GATE[0], 2, FIRST_LIGHT_GATE[1] + 5],
+    "clearing-bright": [BRIGHT_IN_CLEARING[0] - 2, 2, BRIGHT_IN_CLEARING[1] + 2],
+    stair: [0, 2, -187],
+    "ferry-stones": [ferry[0], 2, ferry[1] + 1.5],
+}
+
 export default function ValleyDevControls() {
     const { teleportRef } = useFloor()
     const { dispatch } = useValley()
+    // Jump to any point in the floor: sets progress and moves you there.
+    useControls(
+        "Floor 1 · jump to",
+        () =>
+            Object.fromEntries(
+                VALLEY_PRESETS.map((p) => [
+                    p.name,
+                    button(() => {
+                        dispatch({ type: "load", progress: p.progress() })
+                        if (p.at) teleportRef.current = PRESET_SPOT[p.at]
+                    }),
+                ]),
+            ),
+        { collapsed: true },
+    )
     useControls(
         "Floor 1",
         () => ({

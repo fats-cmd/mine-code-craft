@@ -356,4 +356,26 @@ Unit tests only where pure logic has nasty edges. These are all in `packages/sha
 4. **Perk rules:** charges, Ranked lockout, effect stacking and expiry.
 5. **Content build:** every reference solution passes its own cases, and Python/JS references agree.
 
-Everything else (rendering, movement feel, UI) is checked by hand with two browser tabs.
+Everything else (rendering, movement feel, UI) is checked by hand with two browser tabs, with the dev tools below to skip the slow parts.
+
+### Testing a floor fast (dev only)
+
+- **`?debug`** (any build): the Leva panel.
+  - Teleports to every place.
+  - Progress toggles.
+  - **Floor 1 · jump to** presets (`packages/shared/src/dev/presets.ts`): just met Bright, one place left, mid-Tangle, Test ready, in Service, Test passed, floor finished. Each preset sets progress and moves you there.
+  - The presets hold no answers, so shipping them is harmless.
+- **Solve and Miss buttons** on every challenge panel. They appear in dev builds only (`npm run dev`) and only with `?debug`.
+  - **Solve** sends the level's known answer through the real server, so grading, Integrity, knots and the Test all run as in play.
+  - **Miss** sends a wrong one.
+  - The answers live in `packages/shared/src/dev/answers.ts`, which the shared tests also use, so every answer is checked against grading (hidden layouts included).
+  - The panels load the buttons with a dynamic import behind `import.meta.env.DEV`. A production build drops the buttons and the answers entirely. Never export `dev/answers.ts` from `index.ts`.
+- **`npm run playtest`:** a bot (`scripts/playtest.ts`, Playwright) that plays Floor 1 from waking to the floor's ending:
+  - every place;
+  - a Glitch, with one miss;
+  - the Tangle, with one miss;
+  - a deliberately failed Test, then the Service;
+  - a passed retake;
+  - the stair, then a reload to check the Clearing checkpoint.
+
+  It starts its own game server and dev client on ports 2599 and 5199, and fails on any console error. A failure leaves a screenshot in `scripts/.playtest/`. Use `--headed` to watch it. `PLAYTEST_URL=…` reuses servers you already run. The first time on a machine, run `npx playwright install chromium`. A full run takes about 3½ minutes on a GPU-less machine.

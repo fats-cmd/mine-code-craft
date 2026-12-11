@@ -1,55 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { FIRST_LIGHT_ZONES } from '../floors/firstLight.ts'
 import { BRIGHTS_TEST, GLITCH_PUZZLES, PLAYABLE_ZONES, PUZZLE_LEVELS, TANGLE_KNOTS, TANGLE_PUZZLES, TEST_PUZZLES, testTasks, valleyLevel, valleyLevelsFor } from './levels.ts'
+import { PUZZLE_ANSWERS as ANSWERS } from '../dev/answers.ts'
 import { bitsValue, describeStep, fewestSwaps, grade, lampValues, quickest, runBoxes, type PuzzleLevel } from './puzzles.ts'
 
 const T = true
 const F = false
-
-/** A known-right answer per level. */
-const ANSWERS: Record<string, unknown> = {
-  'falls-1': [T, F, T],
-  'falls-2': [T, F, F, T],
-  'falls-3': 22,
-  'falls-4': [T, F, F, T, T],
-  'market-1': { apples: 7, pears: 5 },
-  'market-2': { coins: 5, sold: 2 },
-  'market-3': { left: 3, right: 8, spare: 8 },
-  'logjam-1': [[0, 1], [1, 2]],
-  'logjam-2': [[0, 3], [2, 4], [3, 4]],
-  'logjam-3': [[0, 1], [1, 2], [2, 3], [0, 1], [1, 2]],
-  'library-1': [5],
-  'library-2': [7, 11],
-  'library-3': [15, 23, 19, 21, 22],
-  'bakery-1': ['push', 'push', 'push', 'pop', 'pop', 'pop'],
-  'bakery-2': ['push', 'push', 'pop', 'pop', 'push', 'push', 'pop', 'pop'],
-  'quay-1': ['Gull', 'Heron', 'Tern', 'Puffin'],
-  'ferry-1': ['A', 'B', 'E'],
-  'ferry-2': ['A', 'C', 'A', 'B', 'D', 'E', 'F'],
-  'ferry-3': ['A', 'B', 'D', 'E', 'F'],
-  'glitch-wisp-1': 7,
-  'glitch-wisp-2': [T, T, F, F],
-  'glitch-jumble-1': [[0, 2], [1, 2]],
-  'glitch-jumble-2': [[0, 1], [1, 2]],
-  'test-falls-a': 45,
-  'test-falls-b': [T, F, F, T, T, F],
-  'test-market-a': { a: 2, b: 6 },
-  'test-market-b': { x: 3, y: 6 },
-  'test-logjam-a': [[0, 1], [1, 2], [2, 3], [3, 4], [0, 1], [2, 3], [1, 2]],
-  'test-logjam-b': [[0, 2], [1, 4], [2, 5], [3, 4]],
-  'test-library-a': [15, 7, 11, 9],
-  'test-library-b': [31, 47, 55, 51, 49, 50],
-  'test-bakery-a': ['push', 'push', 'push', 'pop', 'pop', 'push', 'push', 'pop', 'pop', 'pop'],
-  'test-quay-b': ['Gull', 'Heron', 'Tern', 'Puffin'],
-  'test-ferry-a': ['A', 'C', 'B', 'D', 'E', 'F'],
-  'test-ferry-b': ['A', 'C', 'B', 'D', 'E', 'F'],
-  'tangle-road-1': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
-  'tangle-record-1': [[0, 1], [1, 3], [2, 4]],
-  'tangle-record-2': [7, 3],
-  'tangle-record-3': [F, T, T, F, T],
-  'tangle-seal-1': ['push', 'push', 'pop', 'push', 'push', 'pop', 'pop', 'pop'],
-  'tangle-seal-2': ['Miller', 'Baker', 'Ferryman'],
-}
 
 describe('the puzzle places', () => {
   it('make every place in the valley playable', () => {

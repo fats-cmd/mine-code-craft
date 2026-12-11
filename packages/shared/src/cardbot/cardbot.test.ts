@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cardCount, explain, opsUsed, parseProgram, run, succeeded, type Card, type Layout } from './cardbot.ts'
 import { CARDBOT_LEVELS, CARDBOT_ZONES, GLITCH_LEVELS, TANGLE_LEVELS, TEST_LEVELS, levelById } from './levels.ts'
 import { HIDDEN_LAYOUTS } from './hidden.ts'
+import { CARDBOT_SOLUTIONS as SOLUTIONS } from '../dev/answers.ts'
 
 const s = (): Card => ({ op: 'step' })
 const L = (): Card => ({ op: 'left' })
@@ -9,35 +10,7 @@ const R = (): Card => ({ op: 'right' })
 const steps = (n: number) => Array.from({ length: n }, s)
 const rep = (times: number, body: Card[]): Card => ({ op: 'repeat', times, body })
 const iff = (cond: 'tree-ahead' | 'water-ahead', then: Card[], els: Card[] = []): Card => ({ op: 'if', cond, then, else: els })
-/** At a fork: tree, turn left; otherwise water, turn right; otherwise straight on. */
-const fork = (): Card => iff('tree-ahead', [L()], [iff('water-ahead', [R()])])
-
-/** A known-good solution per level: it must pass the visible layout and every hidden one. */
 const trip = [{ op: 'pick' }, R(), s(), { op: 'drop' }, L(), s(), L(), s(), R()] as Card[]
-const SOLUTIONS: Record<string, Card[]> = {
-  'lantern-1': steps(5),
-  'lantern-2': [...steps(2), R(), ...steps(2), L(), ...steps(4)],
-  'lantern-3': [...steps(3), R(), ...steps(3), L(), ...steps(3)],
-  'lantern-4': [...steps(2), R(), ...steps(2), L(), ...steps(2), R(), ...steps(3), L(), ...steps(3)],
-  'woods-1': [...steps(2), iff('tree-ahead', [L()]), ...steps(2)],
-  'woods-2': [...steps(2), iff('water-ahead', [R()]), ...steps(2)],
-  'woods-3': [...steps(2), iff('tree-ahead', [L()]), ...steps(2), iff('water-ahead', [R()]), ...steps(2)],
-  'mill-1': [rep(12, [s()])],
-  'mill-2': [rep(4, trip)],
-  'mill-3': [{ op: 'until', cond: 'store-full', body: trip }],
-  'glitch-skitter-1': [s(), R(), s(), s()],
-  'glitch-skitter-2': [R(), s(), L(), s(), s()],
-  'glitch-fork-1': [s(), iff('water-ahead', [R()]), s(), s()],
-  'glitch-loop-1': [rep(7, [s()])],
-  'glitch-loop-2': [{ op: 'until', cond: 'at-home', body: [s()] }],
-  'test-lantern-a': [...steps(3), R(), ...steps(2), L(), ...steps(3)],
-  'test-lantern-b': [...steps(2), L(), ...steps(2), R(), ...steps(2), R(), s(), L(), s()],
-  'test-woods': [...steps(2), fork(), ...steps(2), fork(), ...steps(2)],
-  'test-mill': [rep(5, [s(), L(), s(), R()])],
-  'tangle-road-2': [
-    { op: 'until', cond: 'at-home', body: [{ op: 'if', cond: 'clear-ahead', then: [s()], else: [L(), iff('tree-ahead', [R(), R()])] }] },
-  ],
-}
 
 const layoutsOf = (id: string): Layout[] => [levelById(id)!.layout, ...(HIDDEN_LAYOUTS[id] ?? [])]
 

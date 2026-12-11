@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./harness.py": "./src/challenge/harness.py",
-    "./cardbot-hidden": "./src/cardbot/hidden.ts"
+    "./cardbot-hidden": "./src/cardbot/hidden.ts",
+    "./dev-answers": "./src/dev/answers.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

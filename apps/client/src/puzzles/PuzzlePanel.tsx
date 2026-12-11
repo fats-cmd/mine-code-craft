@@ -1,10 +1,14 @@
-import { useState, type ReactNode } from "react"
+import { Suspense, lazy, useState, type ReactNode } from "react"
 import type { PuzzleLevel } from "@mcc/shared"
 import { loadIdentity } from "../identity/storage"
 import { usePuzzleRoom } from "./usePuzzleRoom"
 import type { Check } from "./ui"
 import { BitsPuzzle, BoxesPuzzle, IslandsPuzzle, LogsPuzzle, QueuePuzzle, ShelvesPuzzle, StackPuzzle } from "./bodies"
 import { sfx } from "../audio/sfx"
+import { DEV_TOOLS } from "../dev/devTools"
+
+// Dev builds only: tree-shaken out of production, answers and all.
+const DevSolve = import.meta.env.DEV ? lazy(() => import("../dev/DevSolve")) : null
 
 // One valley puzzle: Bright's brief, the puzzle itself, and Check. Each kind
 // of puzzle (bodies.tsx) lets the Climber play freely and hands back an
@@ -73,6 +77,11 @@ export default function PuzzlePanel({ level, onPass, onMiss }: { level: PuzzleLe
                 {level.brief}
             </p>
             {body}
+            {DevSolve && DEV_TOOLS && (
+                <Suspense fallback={null}>
+                    <DevSolve level={level.id} disabled={busy || done} onSolve={(answer) => void check(answer)} onMiss={() => void check(null)} />
+                </Suspense>
+            )}
             {note && (
                 <div className={`rounded-lg px-3 py-2 text-sm ${note.tone === "good" ? "bg-emerald-500/15 text-emerald-100 ring-1 ring-emerald-400/40" : note.tone === "bad" ? "bg-rose-500/15 text-rose-100 ring-1 ring-rose-400/40" : "bg-white/5 text-white/80"}`}>
                     {note.text}

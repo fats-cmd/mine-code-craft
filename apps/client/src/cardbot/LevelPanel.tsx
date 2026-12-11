@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { Suspense, lazy, useEffect, useRef, useState } from "react"
 import { cardCount, explain, run, succeeded, type Card, type CardBotLevel, type Frame, type Layout, type Outcome } from "@mcc/shared"
 import { loadIdentity } from "../identity/storage"
 import Board from "./Board"
@@ -6,6 +6,10 @@ import ProgramEditor from "./ProgramEditor"
 import type { ListPath } from "./program"
 import { useCardBotRoom } from "./useCardBotRoom"
 import { sfx } from "../audio/sfx"
+import { DEV_TOOLS } from "../dev/devTools"
+
+// Dev builds only: tree-shaken out of production, answers and all.
+const DevSolve = import.meta.env.DEV ? lazy(() => import("../dev/DevSolve")) : null
 
 // One card-bot level: Bright's brief, the map, your cards, and Run. Run
 // animates the cards on the map you can see; if the bot gets there, the
@@ -51,8 +55,8 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
         return () => clearTimeout(t)
     }, [playing, at, frames.length])
 
-    const play = (on: Layout, then: (o: Outcome) => void) => {
-        const r = run(program, on, level.goal)
+    const play = (on: Layout, then: (o: Outcome) => void, cards: Card[] = program) => {
+        const r = run(cards, on, level.goal)
         setLayout(on)
         setFrames(r.frames)
         setAt(0)
@@ -76,22 +80,28 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
         if (busy) return
         if (over) return setNote({ tone: "bad", text: `Only ${level.maxCards} cards fit here. You've used ${count}.` })
         setNote(null)
-        play(level.layout, async (o) => {
+        play(level.layout, (o) => {
             if (!succeeded(o)) return miss(explain(o))
-            setChecking(true)
-            setNote({ tone: "info", text: "It worked here. Bright's checking it on the other nights…" })
-            const v = await submit(program)
-            setChecking(false)
-            if (v.kind === "pass") {
-                sfx("pass")
-                setNote({ tone: "good", text: level.lesson })
-                onPass()
-            } else if (v.kind === "rejected") setNote({ tone: "bad", text: v.reason })
-            else {
-                setNote({ tone: "bad", text: `On another night, it went like this. ${explain(v.outcome)}` })
-                play(v.layout, () => miss(`It only worked on the road you could see. ${explain(v.outcome)}`))
-            }
+            void judge(program)
         })
+    }
+
+    // The server decides: re-run on every night (the one you see and the hidden ones).
+    const judge = async (cards: Card[]) => {
+        setChecking(true)
+        setNote({ tone: "info", text: "It worked here. Bright's checking it on the other nights…" })
+        const v = await submit(cards)
+        setChecking(false)
+        if (v.kind === "pass") {
+            sfx("pass")
+            setNote({ tone: "good", text: level.lesson })
+            onPass()
+        } else if (v.kind === "rejected") setNote({ tone: "bad", text: v.reason })
+        else if (!v.hidden) miss(explain(v.outcome))
+        else {
+            setNote({ tone: "bad", text: `On another night, it went like this. ${explain(v.outcome)}` })
+            play(v.layout, () => miss(`It only worked on the road you could see. ${explain(v.outcome)}`), cards)
+        }
     }
 
     const step = () => {
@@ -173,6 +183,19 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
                         {level.starter ? "Start over" : "Clear cards"}
                     </button>
                 </div>
+                {DevSolve && DEV_TOOLS && (
+                    <Suspense fallback={null}>
+                        <DevSolve
+                            level={level.id}
+                            disabled={busy}
+                            onSolve={(cards) => {
+                                setProgram(cards as Card[])
+                                void judge(cards as Card[])
+                            }}
+                            onMiss={() => void judge([])}
+                        />
+                    </Suspense>
+                )}
                 <div className={`text-right font-mono text-xs ${over ? "text-rose-300" : "text-white/50"}`}>
                     {count} card{count === 1 ? "" : "s"}
                     {level.maxCards ? ` of ${level.maxCards}` : ""}

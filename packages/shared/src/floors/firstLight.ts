@@ -169,6 +169,8 @@ export type ValleyAction =
   | { type: 'start'; at: number }
   /** You climbed the stair with the Test passed: Floor 1 is done, once. */
   | { type: 'finish'; at: number }
+  /** Replace everything with saved progress (parsed leniently): dev presets, and later, loading from an account. */
+  | { type: 'load'; progress: unknown }
   | { type: 'reset' }
 
 export function initialValley(): ValleyProgress {
@@ -207,6 +209,8 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
       return s.startedAt || !validTime(a.at) ? s : { ...s, startedAt: a.at }
     case 'finish':
       return s.finishedAt || !s.testPassed || !validTime(a.at) ? s : { ...s, finishedAt: a.at }
+    case 'load':
+      return parseValley(a.progress)
     case 'reset':
       return initialValley()
   }
