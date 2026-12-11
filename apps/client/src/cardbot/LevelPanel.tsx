@@ -5,6 +5,7 @@ import Board from "./Board"
 import ProgramEditor from "./ProgramEditor"
 import type { ListPath } from "./program"
 import { useCardBotRoom } from "./useCardBotRoom"
+import { sfx } from "../audio/sfx"
 
 // One card-bot level: Bright's brief, the map, your cards, and Run. Run
 // animates the cards on the map you can see; if the bot gets there, the
@@ -64,6 +65,7 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
     }
 
     const miss = (text: string) => {
+        sfx("miss")
         onMiss?.()
         const n = misses + 1
         setMisses(n)
@@ -81,6 +83,7 @@ export default function LevelPanel({ level, onPass, onMiss }: { level: CardBotLe
             const v = await submit(program)
             setChecking(false)
             if (v.kind === "pass") {
+                sfx("pass")
                 setNote({ tone: "good", text: level.lesson })
                 onPass()
             } else if (v.kind === "rejected") setNote({ tone: "bad", text: v.reason })

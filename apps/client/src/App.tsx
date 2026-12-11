@@ -4,7 +4,7 @@ import { KeyboardControls, PerformanceMonitor, StatsGl } from "@react-three/drei
 import { Physics } from "@react-three/rapier"
 import { NeutralToneMapping } from "three"
 import { Leva } from "leva"
-import { inClearing, type JoinOptions } from "@mcc/shared"
+import { inClearing, valleyCheckpoint, valleyStanding, type JoinOptions } from "@mcc/shared"
 import Player from "./avatar/Player"
 import RemoteClimbers from "./avatar/RemoteClimbers"
 import { controlMap } from "./avatar/controls"
@@ -20,6 +20,7 @@ import { FOG_FAR, FOG_NEAR, SKY } from "./floor/Sun"
 import FloorHud from "./floor/FloorHud"
 import DevFloorControls, { DevPosition } from "./floor/DevFloorControls"
 import { ValleyProvider } from "./valley/ValleyProvider"
+import { loadValley } from "./valley/storage"
 import Valley from "./valley/Valley"
 import { VALLEY_FOG } from "./valley/fog"
 import ValleyHud from "./valley/ValleyHud"
@@ -69,9 +70,15 @@ function Base({ identity, onEditCharacter }: { identity: JoinOptions; onEditChar
 	const { physicsDebug, showPerf } = useDevControls()
 	const [dpr, setDpr] = useState(1.5)
 	const [shadows, setShadows] = useState(true)
+	// First Light's checkpoint and nameplate, read once before joining: back in the Clearing once the gate is open.
+	const [join] = useState<JoinOptions>(() => {
+		if (TESTING_FLOOR) return identity
+		const saved = loadValley()
+		return { ...identity, checkpoint: valleyCheckpoint(saved), standing: valleyStanding(saved) }
+	})
 	return (
-		<BaseNetProvider join={identity}>
-		<FloorProvider isShared={TESTING_FLOOR ? undefined : inClearing}>
+		<BaseNetProvider join={join}>
+		<FloorProvider isShared={TESTING_FLOOR ? undefined : inClearing} checkpoint={join.checkpoint}>
 		<MaybeValley>
 			<div className="relative w-full h-full">
 				<KeyboardControls map={controlMap}>

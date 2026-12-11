@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react"
 import type { Room } from "@colyseus/sdk"
-import type { ChatLine, ClockSync, Look, SnapshotBuffer } from "@mcc/shared"
+import type { ChatLine, ClockSync, Look, SnapshotBuffer, Standing } from "@mcc/shared"
 
 export type NetStatus = "connecting" | "online" | "offline"
 
@@ -8,6 +8,8 @@ export interface RosterEntry {
     id: string
     name: string
     look: Look
+    /** Floor standing for the nameplate (passed Bright's Test, in his Service). */
+    standing: Standing
 }
 
 /** The local Climber: also where the server spawned it. */

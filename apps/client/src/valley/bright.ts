@@ -45,10 +45,15 @@ export const FIRST_MEETING: Line[] = [
 /** What Bright says when you talk to him again. */
 export function brightAgain(p: ValleyProgress): Line[] {
     const done = p.cleared.length
-    if (p.testPassed)
+    if (p.testPassed && !p.finishedAt)
         return [
             B("Look at you. Passed my Test, first one I've given in years."),
-            B("The stair's yours. Floor 2 isn't open yet, mind: the builders are still up there. Stay a while, meet people. The Clearing's the place for it."),
+            B("The seal's open: go on, climb the stair behind me and have a look."),
+        ]
+    if (p.testPassed)
+        return [
+            B("Floor 2 isn't open yet, mind: the builders are still up there. I'll shout the moment it is."),
+            B("Stay a while, meet people. The Clearing's the place for it. And if anyone new turns up looking lost, send them my way."),
         ]
     if (p.gateOpen && p.service.length) {
         const places = p.service.map((z) => FIRST_LIGHT_ZONES.find((x) => x.id === z)!.name)
@@ -100,4 +105,17 @@ export const GATE_AGAIN: Line[] = [B("Back for more? Good. It hasn't grown back 
 export const GATE_NOT_YET: Line[] = [
     B("That's the Tangle. Don't touch it yet: it's still too strong."),
     B("Put the valley in order first. Every place we fix, it loosens a little."),
+]
+
+/** Climbing the stair before you've passed the Test. */
+export const STAIR_SEALED: Line[] = [
+    { speaker: "The seal", text: "The arch is filled with cold blue light. It doesn't move when you push it." },
+    B("Ha, not yet! That seal opens for people who've passed my Test. Come and talk to me first."),
+]
+
+/** At the top of the stair, with the Test passed: the end of Floor 1. */
+export const FLOOR_END: Line[] = [
+    B("Remember waking up in that glade, not knowing a thing? Look at you now."),
+    B("Up there it gets stranger: older machines, harder knots, and people who don't joke as much as I do. You're ready for it."),
+    B("The builders are still finishing Floor 2. Until it opens, the Clearing is home, and I'll be right here."),
 ]

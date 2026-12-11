@@ -103,7 +103,7 @@ The Moves and Counters rules apply (GAME_DESIGN): passes land Moves on the Tangl
 - **When it's beaten:** the Tangle unravels in front of you (the eye spins shut and the tendrils sink), the gate's collider goes, and the way to the Clearing opens.
 - **Bright's lines:** before the fight, when you come back to it, and after the gate opens are in `valley/bright.ts`. After the gate opens he tells you his Test is coming. That Test is the next build step.
 - **Code:** the levels and knots are in `packages/shared/src/puzzles/levels.ts` (`TANGLE_PUZZLES`, `TANGLE_KNOTS`) and `cardbot/levels.ts` (`TANGLE_LEVELS`), with the road's hidden twists in `cardbot/hidden.ts`. The fight is `apps/client/src/cardbot/TangleFight.tsx`. Grading uses the same CardBotRoom and PuzzleRoom as the valley.
-- **Known gap:** progress is kept in the browser, so opening the gate is not checked on the server yet. That comes with accounts and the Clearing (step 5).
+- **Known gap:** progress is kept in the browser, so opening the gate is not checked on the server yet. That comes with accounts (see section 7).
 
 ## 6. Bright's Test
 
@@ -122,11 +122,24 @@ Bright's own Lord's Test: a short mixed Trial across the floor's ideas, harder t
   - **Shared:** `BRIGHTS_TEST`, `TEST_PUZZLES`, `TEST_INTEGRITY` and `testTasks` are in `puzzles/levels.ts`. `TEST_LEVELS` and `forkWoods` are in `cardbot/levels.ts`, with the eight other nights in `cardbot/hidden.ts`. The `testResult` and `serve` actions, `testReady` and `BRIGHT_IN_CLEARING` are in `floors/firstLight.ts`.
   - **Client:** `apps/client/src/cardbot/BrightsTest.tsx`.
   - **Grading:** the same CardBotRoom and PuzzleRoom as the valley.
-- **Known gap:** like the rest of the valley, the result is kept in the browser and not checked on the server. It should move server-side with accounts and the Clearing (step 5).
+- **Known gap:** like the rest of the valley, the result is kept in the browser and not checked on the server. It moves server-side with accounts (see section 7).
 
 ## 7. The Clearing (Floor 1's Hall)
 
 Beyond the gate: a lantern-lit clearing at the foot of the Tower's next stair. **The lobby and checkpoint:** you see and meet every Climber whose current floor is 1, chat, and later duel and take on Hall quests. Bright is here as a mentor. Returning players spawn here.
+
+**As built (2026-12-11):**
+- **Checkpoint.** Once the gate is open, you start in the Clearing (between two lanterns, just inside the gate), and a fall brings you back there instead of the Glade. The client reads its saved progress before joining and asks for the `clearing` checkpoint. The server only ever moves a checkpoint forward within a visit.
+  - **Code:** `Checkpoint`, `valleyCheckpoint` (`floors/firstLight.ts`); `CLEARING_SPAWN`, `checkpointSpawn`, `spawnPoint(u, checkpoint)` (`protocol.ts`). `BaseRoom` honours the join option and `Msg.respawn { checkpoint }`. On the client, `FloorProvider` holds `checkpointRef` and `ValleyProvider` moves it when the gate opens.
+- **The lobby.** Other Climbers are seen only in the Clearing, as before. Their nameplates now show where they stand: **★ passed Bright's Test**, or **in Bright's Service**. That's `Standing` (`valleyStanding`), sent on joining and with `Msg.standing` when it changes; the server accepts only the known values.
+- **The stair.** Four steps, a landing and an arch in the cliff, filled with a **seal**. It is cold blue until you pass Bright's Test, and touching it then gets a line from Bright. Once you've passed it glows gold; stepping onto the landing opens **the floor's ending**:
+  - a "Floor cleared" card with places in order, XP, which try you passed the Test on, and the time since you first woke;
+  - the nine ideas you now know, one per place;
+  - Bright's farewell (three lines);
+  - "Floor 2 is being built. Your place in the Clearing is saved."
+
+  The first climb records `finishedAt`; the objective then reads "Floor 1 done · Floor 2 is coming". Going back up shows the card again.
+- **Known gap, kept on purpose for v0.1:** progress, the checkpoint and the standing are all the guest's own browser state, so a player could fake them. Nothing in v0.1 ranks players, so cheating only spoils your own run. They move to the server with accounts (ARCHITECTURE §8): passes are already graded there, so the server can derive cleared places, the gate and the Test from its own records.
 
 ## 8. Bright in the game
 
@@ -179,8 +192,14 @@ New:
 
    Every place in the valley is now playable. The Flickerwisp and the Jumbleback fight with these toys too.
 4. **Glitches, the Tangle and Bright's Test ✅.** Glitches, the Tangle's design and the Tangle fight (section 5, built 2026-11-30); Bright's Test and Service (section 6, built 2026-12-02).
-5. **The Clearing:** the Hall as lobby and checkpoint (today's BaseRoom).
-6. **Art and sound:** Bright's likeness, the valley, the creatures.
+5. **The Clearing ✅:** the Hall as lobby and checkpoint (today's BaseRoom), the stair, and the floor's ending (section 7, built 2026-12-11).
+6. **Art and sound (sound placeholder ✅, art waiting on the art direction):** Bright's likeness, the valley, the creatures.
+   - **Sound (2026-12-11):** synthesized with Web Audio in `apps/client/src/audio/sfx.ts`, so there are no files to load or license.
+     - **Effects:** a chime on a pass, a soft bump on a miss, a run for a knot undone, a two-note "won" for a Glitch, the Tangle's long unravel, a knock-down, a gentle falling pair when the Test ends, a fanfare for the Test and the floor, and a tick per line of dialogue.
+     - **Ambience:** a quiet gusting wind.
+     - **Muting:** M or the speaker button, remembered in the browser.
+     - It's a stand-in until the art and sound pass picks a real palette.
+   - **Art:** waits on the owner's pick of an art direction. Until then the ADRs and the hand-made MagicaVoxel rule stand. Bright's likeness also needs reference photos he approves.
 
 **Done when:** someone who has never programmed finishes Floor 1 without help, can explain an algorithm, a loop and why sorted data searches faster, and wants to see Floor 2.
 

@@ -5,11 +5,14 @@ import { MeshBasicMaterial, MeshLambertMaterial, type Group } from "three"
 import {
     FIRST_LIGHT_BOUNDS,
     FIRST_LIGHT_GATE,
+    CENTER_TO_FEET,
     FIRST_LIGHT_ZONES,
     GLITCHES,
     SPAWN,
+    THE_CLEARING,
     brightAt,
     glitchAt,
+    onStairTop,
     placeAt,
     zoneAt,
     zoneOpen,
@@ -24,7 +27,7 @@ import { floorRing } from "../floor/models"
 import { useValley, type ValleyTarget } from "./ValleyContext"
 import { BRIGHT_LOOK } from "./bright"
 import { VALLEY_FOG } from "./fog"
-import { TREE_CHUNK, callout, ground, landmarks, towerSpire, treeChunks } from "./models"
+import { TREE_CHUNK, callout, ground, landmarks, stairSeal, towerSpire, treeChunks } from "./models"
 import { Glitches, Tangle } from "./Creatures"
 
 // Floor 1, First Light: the greybox valley (docs/design/floors/01-first-light.md).
@@ -52,6 +55,7 @@ export default function Valley() {
             ))}
             <Bright />
             <Gate />
+            <Stair />
             <Glitches />
             <Tracker />
         </group>
@@ -196,14 +200,31 @@ function Gate() {
     )
 }
 
+/** The seal across the stair's arch: it glows gold, and gently breathes, once you've passed Bright's Test. */
+function Stair() {
+    const { progress } = useValley()
+    const open = progress.testPassed
+    const g = useRef<Group>(null)
+    useFrame(({ clock }) => {
+        if (g.current) g.current.scale.setScalar(open ? 1 + Math.sin(clock.elapsedTime * 2) * 0.015 : 1)
+    })
+    return (
+        <group ref={g} position={[0, 2, THE_CLEARING.minZ - 1]}>
+            <Model model={stairSeal(open)} shadows={false} />
+        </group>
+    )
+}
+
 const near = (p: { x: number; z: number }, [x, z]: [number, number], r: number) => Math.hypot(p.x - x, p.z - z) <= r
 
 /** Each frame: where the Climber is, what E would do, and the story beats that depend on position. */
 function Tracker() {
     const { playerPosRef } = useFloor()
-    const { progress, dispatch, setPlace, setNearby, beatenGlitches } = useValley()
+    const { progress, dispatch, setPlace, setNearby, beatenGlitches, openEnding, ending } = useValley()
     const woke = useRef<number | null>(null)
     const lastZone = useRef<string | null>(null)
+    // The ending opens as you step onto the landing, and again only after you've stepped off it.
+    const wasOnTop = useRef(true)
     useFrame(({ clock }) => {
         const p = playerPosRef.current
         if (!p) return
@@ -220,8 +241,13 @@ function Tracker() {
         if (zone && zone.id !== lastZone.current && !progress.visited.includes(zone.id)) dispatch({ type: "visit", id: zone.id })
         lastZone.current = zone?.id ?? null
 
+        const onTop = onStairTop(p.x, p.y - CENTER_TO_FEET, p.z)
+        if (onTop && !wasOnTop.current && progress.testPassed && !ending) openEnding()
+        wasOnTop.current = onTop
+
         let target: ValleyTarget | null = null
         if (near(p, brightAt(progress), TALK_RANGE)) target = { kind: "bright" }
+        else if (onTop && !progress.testPassed) target = { kind: "stair" }
         else if (zone && near(p, zone.pad, PAD_RANGE)) target = { kind: "pad", id: zone.id }
         else if (!progress.gateOpen && near(p, [FIRST_LIGHT_GATE[0], FIRST_LIGHT_GATE[1] + 2], 5)) target = { kind: "gate" }
         if (!target && progress.metBright)

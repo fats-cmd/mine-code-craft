@@ -3,6 +3,7 @@ import { Client, type Room } from '@colyseus/sdk'
 import {
   BASE_ROOM,
   CHAT_BURST,
+  CLEARING_SPAWN,
   CHAT_MAX,
   DEFAULT_LOOK,
   encodePaint,
@@ -246,6 +247,59 @@ describe('BaseRoom', () => {
       } finally {
         delete process.env.DEV_TELEPORT
       }
+    })
+  })
+
+  describe('the Clearing checkpoint', () => {
+    const nearRing = (c: ClimberView, at: { x: number; z: number }) => Math.hypot(c.x - at.x, c.z - at.z)
+
+    it('spawns you in the Clearing once the gate is open, and in the Glade otherwise', async () => {
+      const a = await new Client(url).joinOrCreate(BASE_ROOM, { name: 'Returner', checkpoint: 'clearing' })
+      const b = await new Client(url).joinOrCreate(BASE_ROOM, { name: 'Faker', checkpoint: 'the-top-floor' })
+      const there = await until(a, (s) => s.climbers.get(a.sessionId))
+      const glade = await until(b, (s) => s.climbers.get(b.sessionId))
+      expect(nearRing(there, CLEARING_SPAWN)).toBeCloseTo(SPAWN_RING_RADIUS, 3)
+      // an unknown checkpoint falls back to the Glade
+      expect(nearRing(glade, SPAWN)).toBeCloseTo(SPAWN_RING_RADIUS, 3)
+      await a.leave()
+      await b.leave()
+    })
+
+    it('brings you back to your checkpoint after a fall, and the checkpoint only moves forward', async () => {
+      const a = await new Client(url).joinOrCreate(BASE_ROOM, { name: 'Faller' })
+      await until(a, (s) => s.climbers.get(a.sessionId))
+      a.send(Msg.respawn)
+      const glade = await until(a, (s) => {
+        const c = s.climbers.get(a.sessionId)
+        return c && c.x === SPAWN.x && c.z === SPAWN.z ? c : undefined
+      })
+      expect(glade.y).toBeCloseTo(SPAWN.y)
+      // the gate opened this visit: the next fall lands in the Clearing
+      a.send(Msg.respawn, { checkpoint: 'clearing' })
+      await until(a, (s) => {
+        const c = s.climbers.get(a.sessionId)
+        return c && c.z === CLEARING_SPAWN.z ? c : undefined
+      })
+      // and a later plain respawn doesn't send you back to the Glade
+      a.send(Msg.respawn, {})
+      await nextPatch(a)
+      await nextPatch(a)
+      expect((a.state as StateView).climbers.get(a.sessionId)!.z).toBe(CLEARING_SPAWN.z)
+      await a.leave()
+    })
+  })
+
+  describe('standing', () => {
+    it('shows on your nameplate from the join, changes later, and ignores nonsense', async () => {
+      const a = await new Client(url).joinOrCreate(BASE_ROOM, { name: 'Passer', standing: 'service' } satisfies Partial<JoinOptions>)
+      const b = await new Client(url).joinOrCreate(BASE_ROOM, { name: 'Watcher' })
+      expect((await until(b, (s) => s.climbers.get(a.sessionId))).standing).toBe('service')
+      a.send(Msg.standing, { standing: 'passed' })
+      await until(b, (s) => (s.climbers.get(a.sessionId)?.standing === 'passed' ? true : undefined))
+      a.send(Msg.standing, { standing: 'tech-god' })
+      await until(b, (s) => (s.climbers.get(a.sessionId)?.standing === '' ? true : undefined))
+      await a.leave()
+      await b.leave()
     })
   })
 })

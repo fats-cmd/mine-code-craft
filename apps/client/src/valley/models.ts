@@ -85,6 +85,20 @@ export const towerSpire = () =>
         return m
     })
 
+/** The seal across the stair's arch: dim blue while sealed, gold once you've passed Bright's Test. */
+export const stairSeal = (open: boolean) =>
+    once(`seal:${open}`, () => {
+        const m = new VoxelModel(0.25)
+        // 6 m wide, 7 m tall, one cell thick; origin at the arch's foot, centre.
+        for (let x = -12; x < 12; x++)
+            for (let y = 0; y < 28; y++) {
+                const ring = Math.abs(x + 0.5) > 10 || y > 25 || y < 2
+                const c = open ? (ring ? 0xffe08a : shade(0xfff2b0, (hash3(x, y, 1, 3) - 0.5) * 0.12)) : ring ? 0x5f86b8 : shade(0x2c4466, (hash3(x, y, 2, 3) - 0.5) * 0.2)
+                m.glow.set(x, y, 0, c)
+            }
+        return m
+    })
+
 /** A small "!" above someone who wants to talk. */
 export const callout = () =>
     once("callout", () => {
@@ -222,8 +236,16 @@ export const landmarks = () =>
         const c = THE_CLEARING
         for (let x = c.minX + 4; x <= c.maxX - 4; x += 12) {
             lanternPost(b, x, c.maxZ - 4, 0x8fd8ff)
-            lanternPost(b, x, c.minZ + 6, 0x8fd8ff)
+            // the back row leaves the foot of the stair clear
+            if (Math.abs(x) > 8) lanternPost(b, x, c.minZ + 6, 0x8fd8ff)
         }
+        // The stair up: four steps, a landing, and an arch in the cliff holding the seal (Valley.tsx).
         for (let i = 0; i < 4; i++) b.solid([-6 + i, i * 0.5, c.minZ + 4 - i], [6 - i, (i + 1) * 0.5, c.minZ + 5 - i], tiles(0xcfd8d2, 0xc2ccc6, i))
+        b.solid([-3, 0, c.minZ - 1], [3, 2, c.minZ + 1], tiles(0xcfd8d2, 0xc2ccc6, 4))
+        b.solid([-4.5, 0, c.minZ - 2], [-3, 9, c.minZ - 0.5], bricks(0xcfc4b0, 5))
+        b.solid([3, 0, c.minZ - 2], [4.5, 9, c.minZ - 0.5], bricks(0xcfc4b0, 6))
+        b.solid([-4.5, 9, c.minZ - 2], [4.5, 10.5, c.minZ - 0.5], bricks(0xcfc4b0, 7))
+        lanternPost(b, -6, c.minZ + 1, 0xfff2b0)
+        lanternPost(b, 5.5, c.minZ + 1, 0xfff2b0)
         return b
     })

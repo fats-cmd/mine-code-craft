@@ -3,6 +3,7 @@ import { TANGLE_INTEGRITY, TANGLE_KNOTS, knotKey, valleyLevel } from "@mcc/share
 import { useValley } from "../valley/ValleyContext"
 import LevelPanel from "./LevelPanel"
 import PuzzlePanel from "../puzzles/PuzzlePanel"
+import { sfx } from "../audio/sfx"
 
 // The Gate: untangling the Tangle with Bright (Floor 1 doc §5). Three knots,
 // each a short run of the valley's own puzzles. A pass lands a Move on the
@@ -51,9 +52,11 @@ export default function TangleFight() {
         }
         dispatch({ type: "solve", level: knotKey(knot.id) })
         if (knotAt + 1 < TANGLE_KNOTS.length) {
+            sfx("knot")
             setBright(`${knot.name} is undone! ${TANGLE_KNOTS.length - knotAt - 1} to go.`)
             return setPhase("knot")
         }
+        sfx("gate")
         setBright("That's it! That's the last one! Look at it come apart!")
         setPhase("won")
     }
@@ -64,6 +67,7 @@ export default function TangleFight() {
         integrityRef.current = left
         setIntegrity(left)
         if (left <= 0) {
+            sfx("down")
             setBright(`It threw you clear. Here, up you get. We'll take ${knot.name.toLowerCase()} from the top.`)
             setPhase("down")
         } else setBright(COUNTERS[(TANGLE_INTEGRITY - left - 1) % COUNTERS.length])

@@ -102,10 +102,11 @@ export function zoneAt(x: number, z: number): ZoneDef | null {
   return FIRST_LIGHT_ZONES.find((zn) => Math.hypot(x - zn.at[0], z - zn.at[1]) <= zn.radius) ?? null
 }
 
-/** True in the Clearing, the shared part of the floor. */
+/** True in the Clearing, the shared part of the floor, including the stair's landing at the back. */
 export function inClearing(x: number, z: number): boolean {
   const c = THE_CLEARING
-  return x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ
+  const onLanding = Math.abs(x) <= 4.5 && z >= c.minZ - 2
+  return x >= c.minX && x <= c.maxX && z <= c.maxZ && (z >= c.minZ || onLanding)
 }
 
 /** A place name for the HUD: a zone, the Glade, Bright's camp, the gate, the Clearing, or the valley. */
@@ -120,6 +121,14 @@ export function placeAt(x: number, z: number): string {
 }
 
 // ---- progress --------------------------------------------------------------
+
+/** Where a Climber comes back to on joining or after a fall. Floor 1's checkpoint is the Clearing. */
+export type Checkpoint = 'glade' | 'clearing'
+export const parseCheckpoint = (raw: unknown): Checkpoint => (raw === 'clearing' ? 'clearing' : 'glade')
+
+/** A Climber's standing on the floor, shown on their nameplate in the Clearing. */
+export type Standing = '' | 'service' | 'passed'
+export const parseStanding = (raw: unknown): Standing => (raw === 'passed' || raw === 'service' ? raw : '')
 
 export interface ValleyProgress {
   /** You've heard Bright call out and know to find him. */
@@ -139,6 +148,10 @@ export interface ValleyProgress {
   testPassed: boolean
   /** Bright's Service after a failed Test: the places to practise in before a retake. */
   service: ZoneId[]
+  /** When you first woke in the valley (ms since the epoch), or 0 if unknown. */
+  startedAt: number
+  /** When you first climbed the stair after passing the Test: Floor 1 done. 0 until then. */
+  finishedAt: number
 }
 
 export type ValleyAction =
@@ -152,12 +165,17 @@ export type ValleyAction =
   | { type: 'testResult'; passed: boolean; slipped: ZoneId[] }
   /** You practised a place in Bright's Service. */
   | { type: 'serve'; id: ZoneId }
+  /** You woke in the valley: starts the clock, once. */
+  | { type: 'start'; at: number }
+  /** You climbed the stair with the Test passed: Floor 1 is done, once. */
+  | { type: 'finish'; at: number }
   | { type: 'reset' }
 
 export function initialValley(): ValleyProgress {
-  return { heardBright: false, metBright: false, visited: [], cleared: [], solved: [], gateOpen: false, testAttempts: 0, testPassed: false, service: [] }
+  return { heardBright: false, metBright: false, visited: [], cleared: [], solved: [], gateOpen: false, testAttempts: 0, testPassed: false, service: [], startedAt: 0, finishedAt: 0 }
 }
 
+const validTime = (t: unknown): t is number => typeof t === 'number' && Number.isFinite(t) && t > 0
 const isZone = (id: unknown): id is ZoneId => FIRST_LIGHT_ZONES.some((z) => z.id === id)
 
 export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgress {
@@ -185,6 +203,10 @@ export function valleyReducer(s: ValleyProgress, a: ValleyAction): ValleyProgres
     }
     case 'serve':
       return s.service.includes(a.id) ? { ...s, service: s.service.filter((z) => z !== a.id) } : s
+    case 'start':
+      return s.startedAt || !validTime(a.at) ? s : { ...s, startedAt: a.at }
+    case 'finish':
+      return s.finishedAt || !s.testPassed || !validTime(a.at) ? s : { ...s, finishedAt: a.at }
     case 'reset':
       return initialValley()
   }
@@ -224,5 +246,26 @@ export function parseValley(raw: unknown): ValleyProgress {
     testAttempts: Number.isInteger(r.testAttempts) && (r.testAttempts as number) >= 0 ? Math.min(r.testAttempts as number, 1000) : 0,
     testPassed: r.testPassed === true,
     service: zones(r.service),
+    startedAt: validTime(r.startedAt) ? r.startedAt : 0,
+    finishedAt: r.testPassed === true && validTime(r.finishedAt) ? r.finishedAt : 0,
   }
 }
+
+/** XP earned on the floor: each place in order is worth its pad's XP. */
+export const valleyXp = (s: ValleyProgress) => FIRST_LIGHT_ZONES.filter((z) => s.cleared.includes(z.id)).reduce((n, z) => n + z.xp, 0)
+
+/** Where you come back to: the Waking Glade, or the Clearing (Floor 1's checkpoint) once the gate is open. */
+export const valleyCheckpoint = (s: ValleyProgress): Checkpoint => (s.gateOpen ? 'clearing' : 'glade')
+
+/** What your nameplate says in the Clearing: passed Bright's Test, in his Service, or nothing yet. */
+export const valleyStanding = (s: ValleyProgress): Standing => (s.testPassed ? 'passed' : s.service.length ? 'service' : '')
+
+/**
+ * The stair up, at the back of the Clearing. It is sealed until you pass
+ * Bright's Test; climbing it then ends the floor. `top` is where the ending
+ * starts: the landing above the last step.
+ */
+export const THE_STAIR = { x: 0, halfWidth: 3, top: -192, landing: 2 }
+/** True standing at the top of the stair (feet on the last step or the landing). */
+export const onStairTop = (x: number, feetY: number, z: number) =>
+  Math.abs(x - THE_STAIR.x) <= THE_STAIR.halfWidth && z <= THE_STAIR.top && feetY > THE_STAIR.landing - 0.2

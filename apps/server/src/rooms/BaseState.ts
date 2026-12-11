@@ -32,6 +32,8 @@ export const Climber = schema({
   // so interpolation follows the mover's own cadence, not the patch clock.
   t: t.float64().default(0),
   status: t.string().default('idle'),
+  // Nameplate standing on the floor: '' | 'service' | 'passed' (parseStanding).
+  standing: t.string().default(''),
 }, 'Climber')
 export type Climber = SchemaType<typeof Climber>
 

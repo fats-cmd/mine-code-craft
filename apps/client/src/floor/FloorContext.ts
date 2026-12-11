@@ -1,5 +1,5 @@
 import { createContext, useContext, type Dispatch, type RefObject } from "react"
-import type { FloorAction, FloorProgress, RoomId } from "@mcc/shared"
+import type { Checkpoint, FloorAction, FloorProgress, RoomId } from "@mcc/shared"
 import type { V3 } from "./layout"
 
 export type Interactable = { kind: "henchman"; id: string } | { kind: "boss" } | { kind: "exam" }
@@ -21,6 +21,10 @@ export interface FloorState {
     inputBlockedRef: RefObject<boolean>
     /** Set to move the local Climber (dev teleports); Player consumes it. */
     teleportRef: RefObject<V3 | null>
+    /** Where the Climber comes back to after a fall. First Light moves it to the Clearing once the gate is open. */
+    checkpointRef: RefObject<Checkpoint>
+    /** The checkpoint when the floor was entered: where the Climber starts. */
+    startCheckpoint: Checkpoint
     setRoom: (room: RoomId | null) => void
     /** True where other Climbers are visible: the floor's Hall. The Approach is solo. */
     isShared: (x: number, z: number) => boolean

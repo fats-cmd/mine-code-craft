@@ -3,6 +3,7 @@ import { GLITCHES, valleyLevel } from "@mcc/shared"
 import { useValley } from "../valley/ValleyContext"
 import LevelPanel from "./LevelPanel"
 import PuzzlePanel from "../puzzles/PuzzlePanel"
+import { sfx } from "../audio/sfx"
 
 // A Glitch fight: one short puzzle (card bot or hands-on) on an idea you've already learned.
 // A miss lets the Glitch counter (one of three sparks gone); lose them all and
@@ -26,6 +27,11 @@ export default function GlitchFight({ id }: { id: string }) {
         window.addEventListener("keydown", onKey)
         return () => window.removeEventListener("keydown", onKey)
     }, [closeFight, result])
+
+    const won = () => {
+        sfx("won")
+        setResult("won")
+    }
 
     const miss = () => {
         setHit((h) => h + 1)
@@ -63,9 +69,9 @@ export default function GlitchFight({ id }: { id: string }) {
                 </header>
                 {result === null ? (
                     found.type === "cardbot" ? (
-                        <LevelPanel level={found.level} onPass={() => setResult("won")} onMiss={miss} />
+                        <LevelPanel level={found.level} onPass={won} onMiss={miss} />
                     ) : (
-                        <PuzzlePanel level={found.level} onPass={() => setResult("won")} onMiss={miss} />
+                        <PuzzlePanel level={found.level} onPass={won} onMiss={miss} />
                     )
                 ) : (
                     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
-import { initialProgress, parseProgress, progressReducer, roomAt, type RoomId } from "@mcc/shared"
+import { initialProgress, parseProgress, progressReducer, roomAt, type Checkpoint, type RoomId } from "@mcc/shared"
 import { FloorContext, sameInteractable, type FloorState, type Interactable } from "./FloorContext"
 import type { V3 } from "./layout"
 
@@ -20,7 +20,16 @@ function loadProgress() {
  */
 const testingFloorShared = (x: number, z: number) => !!roomAt(x, z)?.shared
 
-export function FloorProvider({ children, isShared = testingFloorShared }: { children: ReactNode; isShared?: (x: number, z: number) => boolean }) {
+export function FloorProvider({
+    children,
+    isShared = testingFloorShared,
+    checkpoint = "glade",
+}: {
+    children: ReactNode
+    isShared?: (x: number, z: number) => boolean
+    /** Where you start and come back to after a fall. */
+    checkpoint?: Checkpoint
+}) {
     const [progress, dispatch] = useReducer(progressReducer, undefined, loadProgress)
     const [room, setRoomState] = useState<RoomId | null>(null)
     const [nearby, setNearbyState] = useState<Interactable | null>(null)
@@ -28,6 +37,7 @@ export function FloorProvider({ children, isShared = testingFloorShared }: { chi
     const playerPosRef = useRef({ x: 0, y: 0, z: 0 })
     const inputBlockedRef = useRef(false)
     const teleportRef = useRef<V3 | null>(null)
+    const checkpointRef = useRef<Checkpoint>(checkpoint)
 
     useEffect(() => {
         try {
@@ -65,11 +75,13 @@ export function FloorProvider({ children, isShared = testingFloorShared }: { chi
             playerPosRef,
             inputBlockedRef,
             teleportRef,
+            checkpointRef,
+            startCheckpoint: checkpoint,
             setRoom,
             setNearby,
             isShared,
         }),
-        [progress, room, nearby, encounter, openEncounter, closeEncounter, setRoom, setNearby, isShared],
+        [progress, room, nearby, encounter, openEncounter, closeEncounter, setRoom, setNearby, isShared, checkpoint],
     )
     return <FloorContext.Provider value={value}>{children}</FloorContext.Provider>
 }

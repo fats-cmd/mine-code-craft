@@ -3,7 +3,7 @@ import type { ValleyAction, ValleyProgress, ZoneId } from "@mcc/shared"
 import type { Line } from "./bright"
 
 /** What E would interact with right now. */
-export type ValleyTarget = { kind: "bright" } | { kind: "pad"; id: ZoneId } | { kind: "gate" } | { kind: "glitch"; id: string }
+export type ValleyTarget = { kind: "bright" } | { kind: "pad"; id: ZoneId } | { kind: "gate" } | { kind: "glitch"; id: string } | { kind: "stair" }
 
 export interface ValleyState {
     progress: ValleyProgress
@@ -40,6 +40,10 @@ export interface ValleyState {
     test: boolean
     openTest: () => void
     closeTest: () => void
+    /** Whether the floor's ending (you climbed the stair) is on screen. */
+    ending: boolean
+    openEnding: () => void
+    closeEnding: () => void
 }
 
 export const ValleyContext = createContext<ValleyState | null>(null)

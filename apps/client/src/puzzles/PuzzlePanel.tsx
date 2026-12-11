@@ -4,6 +4,7 @@ import { loadIdentity } from "../identity/storage"
 import { usePuzzleRoom } from "./usePuzzleRoom"
 import type { Check } from "./ui"
 import { BitsPuzzle, BoxesPuzzle, IslandsPuzzle, LogsPuzzle, QueuePuzzle, ShelvesPuzzle, StackPuzzle } from "./bodies"
+import { sfx } from "../audio/sfx"
 
 // One valley puzzle: Bright's brief, the puzzle itself, and Check. Each kind
 // of puzzle (bodies.tsx) lets the Climber play freely and hands back an
@@ -25,11 +26,13 @@ export default function PuzzlePanel({ level, onPass, onMiss }: { level: PuzzleLe
         const v = await submit(answer)
         setBusy(false)
         if (v.kind === "pass") {
+            sfx("pass")
             setDone(true)
             setNote({ tone: "good", text: level.lesson })
             onPass()
         } else if (v.kind === "rejected") setNote({ tone: "bad", text: v.reason })
         else {
+            sfx("miss")
             onMiss?.()
             const n = misses + 1
             setMisses(n)
